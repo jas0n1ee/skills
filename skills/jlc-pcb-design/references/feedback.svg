@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="662" viewBox="0 0 1080 662" role="img" aria-labelledby="title desc">
+<title id="title">外部分压反馈，长的是哪一段？</title>
+<desc id="desc">两幅图取样点相同，移动上臂和下臂改变了取样支路、高阻段和参考支路的相对长度。</desc>
+<style>
+text{font-family:"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;font-size:18px;fill:#142e40}
+.head{font-size:30px;font-weight:650}.sub{font-size:18px;fill:#455f70}.section{font-size:21px;font-weight:600}.n{font-size:17px;fill:#425d70}
+.light{fill:#f8ffff;font-size:17px}.tag{fill:#a6c1cb;font-size:16px}.dark{font-size:16px;fill:#102839;font-weight:600}
+.bg{fill:#102839}.cu{fill:#ffc56b}.g{fill:#5bd2a8}.dim{fill:#315d60}.warn{fill:#ff9387}.blue{fill:#69caff}
+path{stroke-linejoin:round;stroke-linecap:round}.hot,.sig,.ground,.fine,.guide,.red{stroke:#ffc56b;stroke-width:7;fill:none}
+.sig{stroke:#69caff}.ground{stroke:#5bd2a8}.red{stroke:#ff9387}.fine{stroke:#c8e0e8;stroke-width:2}
+.guide{stroke:#f6ffff;stroke-width:2;stroke-dasharray:5 6}
+</style>
+<rect width="1080" height="100%" fill="#f5f8f9"/>
+<rect x="28" y="25" width="6" height="30" rx="3" fill="#147f78"/>
+<text class="head" x="48" y="50">外部分压反馈，长的是哪一段？</text>
+<text class="sub" x="28" y="86">假设指定在输出电容正端取样。橙色粗线供给负载，细线接分压上臂。蓝色连接分压中点和 FB。</text>
+<g transform="translate(28 110)">
+<text class="section" y="25">A　分压器贴近取样端</text>
+<rect class="bg" y="46" width="500" height="344" rx="12"/>
+<text class="tag" x="25" y="83">滤波输出</text>
+<text class="tag" x="286" y="131">指定取样点</text>
+<text class="tag" x="432" y="83">负载</text>
+<path class="hot" d="M34 106H467" style="stroke-width:16"/>
+<path d="M444 98L454 106L444 114" stroke="#102839" stroke-width="3" fill="none"/>
+<path class="hot" d="M380 175L350 145H340L330 155V163" style="stroke-width:4"/>
+<circle cx="380" cy="175" r="7" class="cu" stroke="#fff" stroke-width="3"/>
+<path class="hot" d="M401 106V175" style="stroke-width:4"/>
+<path d="M379 175H423" class="hot"/>
+<path d="M379 190H423M401 190V241M381 241H421M388 251H414M396 261H406" class="ground" style="stroke-width:5"/>
+<text class="tag" x="393" y="290">输出电容</text>
+<rect x="28" y="200" width="60" height="58" rx="4" class="blue"/>
+<text x="48" y="235" class="dark">FB</text>
+<path d="M88 229H330" class="sig"/>
+<g transform="translate(330 0)">
+<path d="M0 206V252" class="sig"/>
+<circle cy="229" r="8" class="blue"/>
+<rect x="-13" y="165" width="26" height="39" fill="#102839" stroke="#d7e5e9" stroke-width="3"/>
+<rect x="-13" y="254" width="26" height="39" fill="#102839" stroke="#d7e5e9" stroke-width="3"/>
+<text x="-62" y="190" class="light">上臂</text>
+<text x="-62" y="280" class="light">下臂</text>
+<path d="M0 295V327" class="ground" style="stroke-width:4"/>
+</g>
+<path d="M134 327H330" class="ground" style="stroke-width:4"/>
+<circle cx="134" cy="327" r="7" class="g"/>
+<text x="38" y="365" class="light">指定参考端</text>
+<text class="light" x="162" y="219">高阻段较长</text>
+<text y="429">取样点到上臂很短，分压中点却离 FB 很远。</text>
+<text y="460" class="n">沿蓝线看是否靠近开关节点或跨越噪声铜。</text>
+</g><g transform="translate(552 110)">
+<text class="section" y="25">B　分压器移到反馈脚旁</text>
+<rect class="bg" y="46" width="500" height="344" rx="12"/>
+<text class="tag" x="25" y="83">滤波输出</text>
+<text class="tag" x="286" y="131">指定取样点</text>
+<text class="tag" x="432" y="83">负载</text>
+<path class="hot" d="M34 106H467" style="stroke-width:16"/>
+<path d="M444 98L454 106L444 114" stroke="#102839" stroke-width="3" fill="none"/>
+<path class="hot" d="M380 175L346 141H158L140 159V163" style="stroke-width:4"/>
+<circle cx="380" cy="175" r="7" class="cu" stroke="#fff" stroke-width="3"/>
+<path class="hot" d="M401 106V175" style="stroke-width:4"/>
+<path d="M379 175H423" class="hot"/>
+<path d="M379 190H423M401 190V241M381 241H421M388 251H414M396 261H406" class="ground" style="stroke-width:5"/>
+<text class="tag" x="393" y="290">输出电容</text>
+<rect x="28" y="200" width="60" height="58" rx="4" class="blue"/>
+<text x="48" y="235" class="dark">FB</text>
+<path d="M88 229H140" class="sig"/>
+<g transform="translate(140 0)">
+<path d="M0 206V252" class="sig"/>
+<circle cy="229" r="8" class="blue"/>
+<rect x="-13" y="165" width="26" height="39" fill="#102839" stroke="#d7e5e9" stroke-width="3"/>
+<rect x="-13" y="254" width="26" height="39" fill="#102839" stroke="#d7e5e9" stroke-width="3"/>
+<text x="-62" y="190" class="light">上臂</text>
+<text x="-62" y="280" class="light">下臂</text>
+<path d="M0 295V327" class="ground" style="stroke-width:4"/>
+</g>
+<path d="M134 327H140" class="ground" style="stroke-width:4"/>
+<circle cx="134" cy="327" r="7" class="g"/>
+<text x="38" y="365" class="light">指定参考端</text>
+<text class="light" x="175" y="219">尽量缩短高阻段</text>
+<text y="429">橙色细线变长，蓝色高阻段缩短。</text>
+<text y="460" class="n">按器件要求核下臂的回地位置和整条取样路线。</text>
+</g><path d="M28 598H1052" stroke="#c3d2d9"/>
+<text x="28" y="635" class="sub">图示连接关系，未画功率回路。取样线也要避开干扰。若器件指定负载端远端取样，先替换取样点再比较。</text>
+</svg>

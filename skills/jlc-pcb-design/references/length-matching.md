@@ -12,6 +12,8 @@
 - **异步存储器**按读写分查地址、片选、字节选择、读写选通与数据有效窗口。读要核去程和数据返回，写要核各使能共同有效的区间与终止边沿。另核总线换向。不能用全部补到最长线弥补访问周期不足。
 - **卡接口与同步存储器**区分发出和返回，核时钟与命令、数据的关系。存在 DQS 时按实际字节选通分组，另核掩码、时钟及每个接收端的地址控制。以控制器资料确定是否允许单线补偿、能否取差分平均值和偏差方向。示例见 [ST AN4488 §8.4](https://www.st.com/resource/en/application_note/an4488-getting-started-with-stm32f4xxxx-mcu-hardware-development-stmicroelectronics.pdf#page=38) 与 [ST AN5122 §6](https://www.st.com/resource/en/application_note/an5122-stm32mp1-series-ddrmemory-routing-guidelines-stmicroelectronics.pdf#page=24)，两者适用器件不同。
 
+**改动前先算谁会跟着变。** 同一信号经共用主干分给两个负载。若同截面、同计量口径下，甲比自己的目标短 2 mm，乙已达目标，给主干补 2 mm 会让乙多出 2 mm。先看甲的独立支路有没有空间。若需要改变甲乙的到达差，给两者同时增加相同延迟没有用。改后按两个接收脚分别复量，并复查支路拓扑和时序。
+
 ## 分段差分对与端到端等长检查
 
 - 串联电阻、内部贯通保护器等会把一条实际通路拆成多个网络。先逐脚列出连接器至芯片的 D+/D− 路径，确认器件内部通道；自动生成的 xNet 也要核对节点、端点和极性，防止跨错通道或漏掉末段。

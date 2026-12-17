@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="675" viewBox="0 0 1080 675" role="img" aria-labelledby="title desc">
+<title id="title">晶体两臂要追到芯片脚，禁铺要分层看</title>
+<desc id="desc">左侧两条振荡臂在芯片旁留有铜舌，右侧按护线内缘收口，负载电容靠芯片侧并各自回地。</desc>
+<style>
+text{font-family:"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;font-size:18px;fill:#142e40}
+.head{font-size:30px;font-weight:650}.sub{font-size:18px;fill:#455f70}.section{font-size:21px;font-weight:600}.n{font-size:17px;fill:#425d70}
+.light{fill:#f8ffff;font-size:17px}.tag{fill:#a6c1cb;font-size:16px}.dark{font-size:16px;fill:#102839;font-weight:600}
+.bg{fill:#102839}.cu{fill:#ffc56b}.g{fill:#5bd2a8}.dim{fill:#337c70}.warn{fill:#ff9387}.blue{fill:#69caff}
+path{stroke-linejoin:round;stroke-linecap:round}.hot,.sig,.ground,.fine,.guide,.red{stroke:#ffc56b;stroke-width:7;fill:none}
+.sig{stroke:#69caff}.ground{stroke:#5bd2a8}.red{stroke:#ff9387}.fine{stroke:#c8e0e8;stroke-width:2}
+.guide{stroke:#f6ffff;stroke-width:2;stroke-dasharray:5 6}
+</style>
+<rect width="1080" height="100%" fill="#f5f8f9"/>
+<rect x="28" y="25" width="6" height="30" rx="3" fill="#147f78"/>
+<text class="head" x="48" y="50">晶体两臂要追到芯片脚，禁铺要分层看</text>
+<text class="sub" x="28" y="86">仅用于器件允许元件面护线和局部禁铺的无源晶体。橙色为两条振荡臂，绿色为地，虚线为禁铺边界。</text>
+<g transform="translate(28 108)">
+<text class="section" y="25">A　电容放在远端，只清本体下方</text>
+<rect class="bg" y="46" width="500" height="365" rx="12"/>
+<path class="ground" d="M105 124H136L158 102H425L460 137V305L425 340H158L136 318H105" />
+<path class="dim" d="M45 135H238V155H56V206H230V235H56V287H238V307H45Z"/>
+<path class="guide" d="M248 152H356V290H248Z"/>
+<rect x="24" y="145" width="60" height="152" rx="5" fill="#3c586f"/>
+<text x="37" y="227" class="light">芯片</text>
+<rect x="265" y="164" width="74" height="114" rx="10" fill="#274259" stroke="#9aabb9" stroke-width="2"/>
+<text x="285" y="227" class="light">晶体</text>
+<rect x="66" y="173" width="45" height="22" rx="2" class="cu"/>
+<rect x="280" y="173" width="44" height="22" rx="2" class="cu"/>
+<path class="hot" d="M109 184H395"/>
+<rect x="382" y="175" width="26" height="18" rx="1" class="cu"/>
+<rect x="382" y="129" width="26" height="18" rx="1" class="g"/>
+<rect x="377" y="125" width="36" height="72" rx="2" fill="none" stroke="#a4b9c7" stroke-width="2"/>
+<path class="ground" d="M395 138H433"/>
+<circle cx="433" cy="138" r="10" class="g"/><circle cx="433" cy="138" r="5" class="bg"/>
+<circle cx="105" cy="124" r="10" class="g"/><circle cx="105" cy="124" r="5" class="bg"/>
+<rect x="66" y="247" width="45" height="22" rx="2" class="cu"/>
+<rect x="280" y="247" width="44" height="22" rx="2" class="cu"/>
+<path class="hot" d="M109 258H395"/>
+<rect x="382" y="249" width="26" height="18" rx="1" class="cu"/>
+<rect x="382" y="295" width="26" height="18" rx="1" class="g"/>
+<rect x="377" y="245" width="36" height="72" rx="2" fill="none" stroke="#a4b9c7" stroke-width="2"/>
+<path class="ground" d="M395 304H433"/>
+<circle cx="433" cy="304" r="10" class="g"/><circle cx="433" cy="304" r="5" class="bg"/>
+<circle cx="105" cy="318" r="10" class="g"/><circle cx="105" cy="318" r="5" class="bg"/>
+<text x="24" y="78" class="tag">元件面</text>
+<text x="24" y="385" class="tag">相邻层</text>
+<rect x="108" y="369" width="354" height="20" class="g" rx="2"/>
+<text x="245" y="385" class="dark">连续参考地</text>
+<text y="450">两臂越过晶体再去接电容，脚间仍有余铜。</text>
+<text y="481" class="n">沿两臂追到芯片焊盘内端，查看铜从哪里伸入。</text>
+</g><g transform="translate(552 108)">
+<text class="section" y="25">B　电容移到内侧，按护线轮廓收口</text>
+<rect class="bg" y="46" width="500" height="365" rx="12"/>
+<path class="ground" d="M105 124H136L158 102H425L460 137V305L425 340H158L136 318H105" />
+<path class="guide" d="M66 140H138L166 112H421L450 141V301L421 330H166L138 302H66Z"/>
+<rect x="24" y="145" width="60" height="152" rx="5" fill="#3c586f"/>
+<text x="37" y="227" class="light">芯片</text>
+<rect x="265" y="164" width="74" height="114" rx="10" fill="#274259" stroke="#9aabb9" stroke-width="2"/>
+<text x="285" y="227" class="light">晶体</text>
+<rect x="66" y="173" width="45" height="22" rx="2" class="cu"/>
+<rect x="280" y="173" width="44" height="22" rx="2" class="cu"/>
+<path class="hot" d="M109 184H302"/>
+<rect x="179" y="175" width="26" height="18" rx="1" class="cu"/>
+<rect x="179" y="129" width="26" height="18" rx="1" class="g"/>
+<rect x="174" y="125" width="36" height="72" rx="2" fill="none" stroke="#a4b9c7" stroke-width="2"/>
+<path class="ground" d="M192 138H230"/>
+<circle cx="230" cy="138" r="10" class="g"/><circle cx="230" cy="138" r="5" class="bg"/>
+<circle cx="105" cy="124" r="10" class="g"/><circle cx="105" cy="124" r="5" class="bg"/>
+<rect x="66" y="247" width="45" height="22" rx="2" class="cu"/>
+<rect x="280" y="247" width="44" height="22" rx="2" class="cu"/>
+<path class="hot" d="M109 258H302"/>
+<rect x="179" y="249" width="26" height="18" rx="1" class="cu"/>
+<rect x="179" y="295" width="26" height="18" rx="1" class="g"/>
+<rect x="174" y="245" width="36" height="72" rx="2" fill="none" stroke="#a4b9c7" stroke-width="2"/>
+<path class="ground" d="M192 304H230"/>
+<circle cx="230" cy="304" r="10" class="g"/><circle cx="230" cy="304" r="5" class="bg"/>
+<circle cx="105" cy="318" r="10" class="g"/><circle cx="105" cy="318" r="5" class="bg"/>
+<text x="24" y="78" class="tag">元件面</text>
+<text x="24" y="385" class="tag">相邻层</text>
+<rect x="108" y="369" width="354" height="20" class="g" rx="2"/>
+<text x="245" y="385" class="dark">连续参考地</text>
+<text y="450">两臂经过各自信号盘，地端各有出口。</text>
+<text y="481" class="n">只限制本面自由铺铜，保留地孔和明确的接地线。</text>
+</g><path d="M28 611H1052" stroke="#c3d2d9"/>
+<text x="28" y="648" class="sub">两只电容分别并到地。比较实际臂长、支线和回流。换面时跟随元件面，若器件要求局部屏蔽地则重新定边界。</text>
+</svg>

@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="654" viewBox="0 0 1080 654" role="img" aria-labelledby="title desc">
+<title id="title">外层同样是双孔，换到另一层再数一次</title>
+<desc id="desc">进入层两个孔都连到电源。接出层从左到右为下孔空环、双孔后共用细颈、双孔接入宽铜。</desc>
+<style>
+text{font-family:"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;font-size:18px;fill:#142e40}
+.head{font-size:30px;font-weight:650}.sub{font-size:18px;fill:#455f70}.section{font-size:21px;font-weight:600}.n{font-size:17px;fill:#425d70}
+.light{fill:#f8ffff;font-size:17px}.tag{fill:#a6c1cb;font-size:16px}.dark{font-size:16px;fill:#102839;font-weight:600}
+.bg{fill:#102839}.cu{fill:#ffc56b}.g{fill:#5bd2a8}.dim{fill:#315d60}.warn{fill:#ff9387}.blue{fill:#69caff}
+path{stroke-linejoin:round;stroke-linecap:round}.hot,.sig,.ground,.fine,.guide,.red{stroke:#ffc56b;stroke-width:7;fill:none}
+.sig{stroke:#69caff}.ground{stroke:#5bd2a8}.red{stroke:#ff9387}.fine{stroke:#c8e0e8;stroke-width:2}
+.guide{stroke:#f6ffff;stroke-width:2;stroke-dasharray:5 6}
+</style>
+<rect width="1080" height="100%" fill="#f5f8f9"/>
+<rect x="28" y="25" width="6" height="30" rx="3" fill="#147f78"/>
+<text class="head" x="48" y="50">外层同样是双孔，换到另一层再数一次</text>
+<text class="sub" x="28" y="86">三个方案的进线、孔位与负载相同。橙色为这一电源的实铜，深色圆心为钻孔。两层按同一视角对齐。</text>
+<g transform="translate(28 114)">
+<text class="section" y="22">A　只有一孔接出</text>
+<rect class="bg" y="40" width="328" height="316" rx="11"/>
+<text class="tag" x="15" y="66">进入层</text>
+<path class="cu" d="M25 95H98L118 75H179V174H118L98 154H25Z"/>
+<text class="dark" x="36" y="131">源端</text>
+<circle cx="148" cy="101" r="17" class="cu"/><circle cx="148" cy="101" r="9" class="bg"/>
+<circle cx="148" cy="148" r="17" class="cu"/><circle cx="148" cy="148" r="9" class="bg"/>
+<path d="M15 194H313" stroke="#405c6a"/>
+<text class="tag" x="15" y="219">接出层</text>
+<path class="cu" d="M125 228H194L210 244H303V306H251L218 273H125Z"/><path class="guide" d="M175 298H220"/><circle cx="148" cy="298" r="24" fill="none" stroke="#ff9387" stroke-width="3"/>
+<circle cx="148" cy="251" r="17" class="cu"/><circle cx="148" cy="251" r="9" class="bg"/>
+<circle cx="148" cy="298" r="17" class="cu"/><circle cx="148" cy="298" r="9" class="bg"/>
+<text class="dark" x="252" y="280">负载</text>
+<text y="394">断开上孔，负载失联。</text>
+<text class="n" y="424">先补下孔到接出层的有效铜。</text>
+</g><g transform="translate(376 114)">
+<text class="section" y="22">B　两孔共用窄桥</text>
+<rect class="bg" y="40" width="328" height="316" rx="11"/>
+<text class="tag" x="15" y="66">进入层</text>
+<path class="cu" d="M25 95H98L118 75H179V174H118L98 154H25Z"/>
+<text class="dark" x="36" y="131">源端</text>
+<circle cx="148" cy="101" r="17" class="cu"/><circle cx="148" cy="101" r="9" class="bg"/>
+<circle cx="148" cy="148" r="17" class="cu"/><circle cx="148" cy="148" r="9" class="bg"/>
+<path d="M15 194H313" stroke="#405c6a"/>
+<text class="tag" x="15" y="219">接出层</text>
+<path class="cu" d="M119 224H173L218 269H235L260 244H303V306H260L235 281H218L173 326H119Z"/><path d="M226 248V302" stroke="white" stroke-width="3"/><text class="warn" x="201" y="237">截面</text>
+<circle cx="148" cy="251" r="17" class="cu"/><circle cx="148" cy="251" r="9" class="bg"/>
+<circle cx="148" cy="298" r="17" class="cu"/><circle cx="148" cy="298" r="9" class="bg"/>
+<text class="dark" x="252" y="280">负载</text>
+<text y="394">断开任一孔，负载仍通。</text>
+<text class="n" y="424">两路在白线处汇入同一处瓶颈。</text>
+</g><g transform="translate(724 114)">
+<text class="section" y="22">C　接出层留足通道</text>
+<rect class="bg" y="40" width="328" height="316" rx="11"/>
+<text class="tag" x="15" y="66">进入层</text>
+<path class="cu" d="M25 95H98L118 75H179V174H118L98 154H25Z"/>
+<text class="dark" x="36" y="131">源端</text>
+<circle cx="148" cy="101" r="17" class="cu"/><circle cx="148" cy="101" r="9" class="bg"/>
+<circle cx="148" cy="148" r="17" class="cu"/><circle cx="148" cy="148" r="9" class="bg"/>
+<path d="M15 194H313" stroke="#405c6a"/>
+<text class="tag" x="15" y="219">接出层</text>
+<path class="cu" d="M119 224H185L205 244H303V306H205L185 326H119Z"/><path d="M226 234V316" stroke="white" stroke-width="3"/>
+<circle cx="148" cy="251" r="17" class="cu"/><circle cx="148" cy="251" r="9" class="bg"/>
+<circle cx="148" cy="298" r="17" class="cu"/><circle cx="148" cy="298" r="9" class="bg"/>
+<text class="dark" x="252" y="280">负载</text>
+<text y="394">两孔接入连续宽铜。</text>
+<text class="n" y="424">再查入口、出口和回流的最窄处。</text>
+</g><path d="M28 568H1052" stroke="#c3d2d9"/>
+<text class="section" x="28" y="602">先逐孔模拟断开孔壁，保留孔环。再沿供电路径，逐层检查共用截面。</text>
+<text x="28" y="634" class="n">多孔连通不能证明均流。按实际铜厚、孔壁、有效宽度、负载和温升要求复核。仅示意连接关系。</text>
+</svg>

@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="662" viewBox="0 0 1080 662" role="img" aria-labelledby="title desc">
+<title id="title">同样一条细铜，先追到另一头</title>
+<desc id="desc">单端无用地铜只在入口局部禁铺。地脚的唯一回路先试移线拓宽。</desc>
+<style>
+text{font-family:"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;font-size:18px;fill:#142e40}
+.head{font-size:30px;font-weight:650}.sub{font-size:18px;fill:#455f70}.section{font-size:21px;font-weight:600}.n{font-size:17px;fill:#425d70}
+.light{fill:#f8ffff;font-size:17px}.tag{fill:#a6c1cb;font-size:16px}.dark{font-size:16px;fill:#102839;font-weight:600}
+.bg{fill:#102839}.cu{fill:#ffc56b}.g{fill:#5bd2a8}.dim{fill:#315d60}.warn{fill:#ff9387}.blue{fill:#69caff}
+path{stroke-linejoin:round;stroke-linecap:round}.hot,.sig,.ground,.fine,.guide,.red{stroke:#ffc56b;stroke-width:7;fill:none}
+.sig{stroke:#69caff}.ground{stroke:#5bd2a8}.red{stroke:#ff9387}.fine{stroke:#c8e0e8;stroke-width:2}
+.guide{stroke:#f6ffff;stroke-width:2;stroke-dasharray:5 6}
+</style>
+<rect width="1080" height="100%" fill="#f5f8f9"/>
+<rect x="28" y="25" width="6" height="30" rx="3" fill="#147f78"/>
+<text class="head" x="48" y="50">同样一条细铜，先追到另一头</text>
+<text class="sub" x="28" y="86">绿色是当前层地铜，蓝色是相邻走线。沿铜带从左向右追踪，确认尽头接到了什么。</text>
+<g transform="translate(28 110)">
+<text class="section" y="25">A　末端悬空，已排除其他用途</text>
+<rect class="bg" y="46" width="500" height="350" rx="12"/>
+<text class="tag" x="18" y="74">重铺前</text>
+<rect class="g" x="30" y="88" width="80" height="112" rx="3"/>
+<text class="dark" x="44" y="150">主地</text>
+<path class="g" d="M100 136H405V152H100Z"/>
+<path class="sig" d="M130 99H168L190 121H460M130 189H168L190 167H460"/>
+<rect x="124" y="129" width="22" height="30" class="guide"/><path class="fine" d="M135 128V96L151 80H186"/>
+<text x="194" y="85" class="light">只限制入口铺铜</text>
+<path class="red" d="M412 139L422 149M412 149L422 139" style="stroke-width:3"/>
+<path d="M18 223H482" stroke="#42606b"/>
+<text class="tag" x="18" y="251">重铺后</text>
+<rect class="g" x="30" y="265" width="80" height="112" rx="3"/>
+<text class="dark" x="44" y="327">主地</text>
+<path class="sig" d="M130 276H168L190 298H460M130 366H168L190 344H460"/>
+<path class="g" d="M100 313H124V329H100Z"/><rect x="124" y="306" width="22" height="30" class="guide"/>
+<text class="light" x="194" y="327">检查整段残铜已消失</text>
+<text x="0" y="433">无其他连接且启用移除孤岛时，可试封窄口。</text>
+<text x="0" y="463" class="n">若仍有残铜，查另一端、固定填充和跨层接入。</text>
+</g><g transform="translate(552 110)">
+<text class="section" y="25">B　远端有地脚，仅靠这条桥回地</text>
+<rect class="bg" y="46" width="500" height="350" rx="12"/>
+<text class="tag" x="18" y="74">重铺前</text>
+<rect class="g" x="30" y="88" width="80" height="112" rx="3"/>
+<text class="dark" x="44" y="150">主地</text>
+<path class="g" d="M100 136H405V152H100Z"/>
+<path class="sig" d="M130 99H168L190 121H460M130 189H168L190 167H460"/>
+<rect class="g" x="390" y="127" width="62" height="34" rx="3"/><text class="dark" x="401" y="150">地脚</text>
+<path d="M18 223H482" stroke="#42606b"/>
+<text class="tag" x="18" y="251">重铺后</text>
+<rect class="g" x="30" y="265" width="80" height="112" rx="3"/>
+<text class="dark" x="44" y="327">主地</text>
+<path class="sig" d="M130 276H460M130 366H460"/>
+<path class="g" d="M100 294H385L395 304H422V338H395L385 348H100Z"/>
+<rect class="g" x="390" y="304" width="62" height="34" rx="3"/><text class="dark" x="407" y="327">地脚</text>
+<path d="M400 299V343" stroke="white" stroke-width="2"/>
+<text x="0" y="433">先让开邻线，保住返回路径，再量最窄处。</text>
+<text x="0" y="463" class="n">没有空间时，先验证替代回路，再决定能否截断。</text>
+</g><path d="M28 598H1052" stroke="#c3d2d9"/>
+<text x="28" y="635" class="sub">动铜前叠看其他层。即使远端没有焊盘，也要排除信号参考、回流、散热和屏蔽用途。改线后重新核间距和长度。</text>
+</svg>
