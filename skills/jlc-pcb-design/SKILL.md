@@ -31,6 +31,6 @@ description: 使用嘉立创 EDA 专业版（LCEDA / JLCEDA Pro）选型、画�
 
 ## 按电路选读
 
-- [电源与回流](references/power-layout.md)　旁路、LDO、DC-DC 换流、取样、固定填充与载流孔组。
+- [电源与回流](references/power-layout.md)　接地 EP 逐层留地、旁路、LDO、DC-DC 换流、取样、密脚引线与孔组。
 - [接口、晶振与射频](references/critical-paths.md)　物理方向、内部贯通、晶振禁铺层、天线馈地和净空。
 - [差分、阻抗与时序](references/length-matching.md)　分段规则、跨器件路径、多负载、参考面与调长。
