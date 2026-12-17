@@ -1,9 +1,11 @@
 ---
 name: jlc-pcb-design
-description: 使用嘉立创 EDA 专业版（LCEDA / JLCEDA Pro）进行器件选型、原理图、PCB 模块布局、扇出、走线、电源与参考面、等长、丝印、修铜、审板和投板核查。
+description: 使用嘉立创 EDA 专业版（LCEDA / JLCEDA Pro）进行器件选型、原理图、PCB 模块布局、扇出、走线、电源与参考面、等长、丝印、修铜、审板和投板核查。用户要求从 PCB 错例中学习、盲测或做 Teach and Learn 时，用独立子 agent 验证并改进本 Skill。
 ---
 
 # 嘉立创 EDA 设计
+
+**[Teach and Learn · 错例盲测](references/teach-and-learn.md)**　用户要求把一次点评沉淀为可复用经验时，主 agent 先封存判据，再让不继承对话的子 agent 只看题面和本 Skill。普通审板无需启动此流程。
 
 先核用户决定、工程约定、当前版和未提交修改。只经[原生 MCP/API](references/lceda-mcp.md)改设计，核会话、工程、板、关联原理图、当前文档及 API 签名。先试一个，独立回读再成批做。超时查实际状态。保留可恢复起点，提交和对外操作按授权执行。
 
