@@ -1,0 +1,249 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1320" height="1120" viewBox="0 0 1320 1120" role="img" aria-labelledby="title desc">
+<title id="title">摆件、扇出和电源回流的同尺度对照</title>
+<desc id="desc">第一排按每个电源脚对齐旁路电容，留出丝印间隙和地孔。第二排四根单端信号在规定截面上的中心跨度从 159 mil 收至 84 mil。第三排将异网过孔改为顺向排列，每条 80 mil 铜带在标线处的连续铜宽从 12 mil 增至 46 mil。</desc>
+<defs><clipPath id="limits"><rect x="0" y="0" width="604" height="216"/></clipPath></defs>
+<g font-family="'PingFang SC','Microsoft YaHei','Noto Sans CJK SC','Heiti SC',sans-serif">
+<rect x="0" y="0" width="1320" height="1120" rx="0" fill="#FFFFFF" stroke="none" stroke-width="0"/>
+<text x="40" y="56" fill="#14283C" font-size="35" font-weight="700" text-anchor="start">摆件、扇出与回流</text>
+<rect x="735" y="37" width="23" height="17" rx="3" fill="#FA9949" stroke="none" stroke-width="0"/>
+<text x="768" y="53" fill="#14283C" font-size="20" font-weight="500" text-anchor="start">电源</text>
+<rect x="850" y="37" width="23" height="17" rx="3" fill="#42D4AA" stroke="none" stroke-width="0"/>
+<text x="883" y="53" fill="#14283C" font-size="20" font-weight="500" text-anchor="start">地</text>
+<rect x="936" y="37" width="23" height="17" rx="3" fill="#6FC3FF" stroke="none" stroke-width="0"/>
+<text x="969" y="53" fill="#14283C" font-size="20" font-weight="500" text-anchor="start">信号</text>
+<rect x="1052" y="37" width="23" height="17" rx="3" fill="#FFE085" stroke="none" stroke-width="0"/>
+<text x="1085" y="53" fill="#14283C" font-size="20" font-weight="500" text-anchor="start">丝印</text>
+<circle cx="1178" cy="46" r="11.0" fill="#122338"/>
+<circle cx="1178" cy="46" r="6.0" fill="#122338"/>
+<circle cx="1178" cy="46" r="5" fill="#FFFFFF"/>
+<text x="1201" y="53" fill="#14283C" font-size="20" font-weight="500" text-anchor="start">过孔</text>
+<path d="M40 80 H1280" fill="none" stroke="#B1C3CC" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" />
+<g id="comparison-1" transform="translate(0 122)">
+<text x="40" y="0" fill="#317581" font-size="23" font-weight="700" text-anchor="start">01</text>
+<text x="89" y="0" fill="#14283C" font-size="25" font-weight="700" text-anchor="start">旁路电容</text>
+<text x="314" y="0" fill="#425A70" font-size="20" font-weight="500" text-anchor="start">从每个电源脚追到电容和回地孔，检查外框是否相碰。</text>
+<g transform="translate(40 19)">
+<rect x="0" y="0" width="604" height="216" rx="7" fill="#122338" stroke="none" stroke-width="0"/>
+<text x="0" y="248" fill="#AB362B" font-size="21" font-weight="700" text-anchor="start">改前</text>
+<text x="62" y="248" fill="#14283C" font-size="20" font-weight="500" text-anchor="start">焊盘偏离引脚轴线，相邻外框相接。</text>
+<rect x="24" y="0" width="556" height="17" rx="0" fill="#526A7D" stroke="none" stroke-width="0"/>
+<rect x="68" y="7" width="36" height="26" rx="3" fill="#FA9949" stroke="none" stroke-width="0"/>
+<path d="M86 24 V36 L118 68 V83" fill="none" stroke="#FA9949" stroke-width="14" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M118 130 V137 L92 163 V192" fill="none" stroke="#42D4AA" stroke-width="14" stroke-linejoin="round" stroke-linecap="round" />
+<rect x="76" y="60" width="84" height="93" rx="3" fill="none" stroke="#FFE085" stroke-width="3"/>
+<rect x="90" y="68" width="56" height="30" rx="2" fill="#FA9949" stroke="none" stroke-width="0"/>
+<rect x="90" y="115" width="56" height="30" rx="2" fill="#42D4AA" stroke="none" stroke-width="0"/>
+<circle cx="92" cy="192" r="13.0" fill="#42D4AA"/>
+<circle cx="92" cy="192" r="7.0" fill="#122338"/>
+<rect x="212" y="7" width="36" height="26" rx="3" fill="#FA9949" stroke="none" stroke-width="0"/>
+<path d="M230 24 V36 L202 64 V101" fill="none" stroke="#FA9949" stroke-width="14" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M202 148 V155 L219 172 V192" fill="none" stroke="#42D4AA" stroke-width="14" stroke-linejoin="round" stroke-linecap="round" />
+<rect x="160" y="78" width="84" height="93" rx="3" fill="none" stroke="#FFE085" stroke-width="3"/>
+<rect x="174" y="86" width="56" height="30" rx="2" fill="#FA9949" stroke="none" stroke-width="0"/>
+<rect x="174" y="133" width="56" height="30" rx="2" fill="#42D4AA" stroke="none" stroke-width="0"/>
+<circle cx="219" cy="192" r="13.0" fill="#42D4AA"/>
+<circle cx="219" cy="192" r="7.0" fill="#122338"/>
+<rect x="356" y="7" width="36" height="26" rx="3" fill="#FA9949" stroke="none" stroke-width="0"/>
+<path d="M374 24 V36 L412 74 V91" fill="none" stroke="#FA9949" stroke-width="14" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M412 138 V145 L382 175 V192" fill="none" stroke="#42D4AA" stroke-width="14" stroke-linejoin="round" stroke-linecap="round" />
+<rect x="370" y="68" width="84" height="93" rx="3" fill="none" stroke="#FFE085" stroke-width="3"/>
+<rect x="384" y="76" width="56" height="30" rx="2" fill="#FA9949" stroke="none" stroke-width="0"/>
+<rect x="384" y="123" width="56" height="30" rx="2" fill="#42D4AA" stroke="none" stroke-width="0"/>
+<circle cx="382" cy="192" r="13.0" fill="#42D4AA"/>
+<circle cx="382" cy="192" r="7.0" fill="#122338"/>
+<rect x="500" y="7" width="36" height="26" rx="3" fill="#FA9949" stroke="none" stroke-width="0"/>
+<path d="M518 24 V36 L498 56 V83" fill="none" stroke="#FA9949" stroke-width="14" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M498 130 V137 L522 161 V192" fill="none" stroke="#42D4AA" stroke-width="14" stroke-linejoin="round" stroke-linecap="round" />
+<rect x="456" y="60" width="84" height="93" rx="3" fill="none" stroke="#FFE085" stroke-width="3"/>
+<rect x="470" y="68" width="56" height="30" rx="2" fill="#FA9949" stroke="none" stroke-width="0"/>
+<rect x="470" y="115" width="56" height="30" rx="2" fill="#42D4AA" stroke="none" stroke-width="0"/>
+<circle cx="522" cy="192" r="13.0" fill="#42D4AA"/>
+<circle cx="522" cy="192" r="7.0" fill="#122338"/>
+<circle cx="160" cy="113" r="22" fill="none" stroke="#FF796B" stroke-width="4"/>
+<circle cx="455" cy="113" r="22" fill="none" stroke="#FF796B" stroke-width="4"/>
+</g>
+<g transform="translate(676 19)">
+<rect x="0" y="0" width="604" height="216" rx="7" fill="#122338" stroke="none" stroke-width="0"/>
+<text x="0" y="248" fill="#006E5B" font-size="21" font-weight="700" text-anchor="start">改后</text>
+<text x="62" y="248" fill="#14283C" font-size="20" font-weight="500" text-anchor="start">电源端对准引脚，地端直出，外框留缝。</text>
+<rect x="24" y="0" width="556" height="17" rx="0" fill="#526A7D" stroke="none" stroke-width="0"/>
+<rect x="68" y="7" width="36" height="26" rx="3" fill="#FA9949" stroke="none" stroke-width="0"/>
+<path d="M86 24 V36 L86 36 V92" fill="none" stroke="#FA9949" stroke-width="14" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M86 139 V146 L86 146 V192" fill="none" stroke="#42D4AA" stroke-width="14" stroke-linejoin="round" stroke-linecap="round" />
+<rect x="44" y="69" width="84" height="93" rx="3" fill="none" stroke="#FFE085" stroke-width="3"/>
+<rect x="58" y="77" width="56" height="30" rx="2" fill="#FA9949" stroke="none" stroke-width="0"/>
+<rect x="58" y="124" width="56" height="30" rx="2" fill="#42D4AA" stroke="none" stroke-width="0"/>
+<circle cx="86" cy="192" r="13.0" fill="#42D4AA"/>
+<circle cx="86" cy="192" r="7.0" fill="#122338"/>
+<rect x="212" y="7" width="36" height="26" rx="3" fill="#FA9949" stroke="none" stroke-width="0"/>
+<path d="M230 24 V36 L230 36 V92" fill="none" stroke="#FA9949" stroke-width="14" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M230 139 V146 L230 146 V192" fill="none" stroke="#42D4AA" stroke-width="14" stroke-linejoin="round" stroke-linecap="round" />
+<rect x="188" y="69" width="84" height="93" rx="3" fill="none" stroke="#FFE085" stroke-width="3"/>
+<rect x="202" y="77" width="56" height="30" rx="2" fill="#FA9949" stroke="none" stroke-width="0"/>
+<rect x="202" y="124" width="56" height="30" rx="2" fill="#42D4AA" stroke="none" stroke-width="0"/>
+<circle cx="230" cy="192" r="13.0" fill="#42D4AA"/>
+<circle cx="230" cy="192" r="7.0" fill="#122338"/>
+<rect x="356" y="7" width="36" height="26" rx="3" fill="#FA9949" stroke="none" stroke-width="0"/>
+<path d="M374 24 V36 L374 36 V92" fill="none" stroke="#FA9949" stroke-width="14" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M374 139 V146 L374 146 V192" fill="none" stroke="#42D4AA" stroke-width="14" stroke-linejoin="round" stroke-linecap="round" />
+<rect x="332" y="69" width="84" height="93" rx="3" fill="none" stroke="#FFE085" stroke-width="3"/>
+<rect x="346" y="77" width="56" height="30" rx="2" fill="#FA9949" stroke="none" stroke-width="0"/>
+<rect x="346" y="124" width="56" height="30" rx="2" fill="#42D4AA" stroke="none" stroke-width="0"/>
+<circle cx="374" cy="192" r="13.0" fill="#42D4AA"/>
+<circle cx="374" cy="192" r="7.0" fill="#122338"/>
+<rect x="500" y="7" width="36" height="26" rx="3" fill="#FA9949" stroke="none" stroke-width="0"/>
+<path d="M518 24 V36 L518 36 V92" fill="none" stroke="#FA9949" stroke-width="14" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M518 139 V146 L518 146 V192" fill="none" stroke="#42D4AA" stroke-width="14" stroke-linejoin="round" stroke-linecap="round" />
+<rect x="476" y="69" width="84" height="93" rx="3" fill="none" stroke="#FFE085" stroke-width="3"/>
+<rect x="490" y="77" width="56" height="30" rx="2" fill="#FA9949" stroke="none" stroke-width="0"/>
+<rect x="490" y="124" width="56" height="30" rx="2" fill="#42D4AA" stroke="none" stroke-width="0"/>
+<circle cx="518" cy="192" r="13.0" fill="#42D4AA"/>
+<circle cx="518" cy="192" r="7.0" fill="#122338"/>
+</g>
+</g>
+<g id="comparison-2" transform="translate(0 443)">
+<text x="40" y="0" fill="#317581" font-size="23" font-weight="700" text-anchor="start">02</text>
+<text x="89" y="0" fill="#14283C" font-size="25" font-weight="700" text-anchor="start">单端信号扇出</text>
+<text x="314" y="0" fill="#425A70" font-size="20" font-weight="500" text-anchor="start">保持脚序和线宽，在同一截面量最外两根线的中心距。</text>
+<g transform="translate(40 19)">
+<rect x="0" y="0" width="604" height="216" rx="7" fill="#122338" stroke="none" stroke-width="0"/>
+<text x="0" y="248" fill="#AB362B" font-size="21" font-weight="700" text-anchor="start">改前</text>
+<text x="62" y="248" fill="#14283C" font-size="20" font-weight="500" text-anchor="start">临近过孔才收束，孔列错位，束外留铜窄。</text>
+<rect x="18" y="11" width="72" height="24" rx="4" fill="#6FC3FF" stroke="none" stroke-width="0"/>
+<path d="M56 23 H127 L147 43 H219 L239 23 H363 L438 98 H552" fill="none" stroke="#6FC3FF" stroke-width="6" stroke-linejoin="round" stroke-linecap="round" />
+<circle cx="552" cy="98" r="10.0" fill="#6FC3FF"/>
+<circle cx="552" cy="98" r="6.0" fill="#122338"/>
+<rect x="18" y="64" width="72" height="24" rx="4" fill="#6FC3FF" stroke="none" stroke-width="0"/>
+<path d="M56 76 H173 L189 60 H230 L246 76 H372 L422 126 H496" fill="none" stroke="#6FC3FF" stroke-width="6" stroke-linejoin="round" stroke-linecap="round" />
+<circle cx="496" cy="126" r="10.0" fill="#6FC3FF"/>
+<circle cx="496" cy="126" r="6.0" fill="#122338"/>
+<rect x="18" y="117" width="72" height="24" rx="4" fill="#6FC3FF" stroke="none" stroke-width="0"/>
+<path d="M56 129 H113 L133 149 H172 L192 129 H388 L413 154 H558" fill="none" stroke="#6FC3FF" stroke-width="6" stroke-linejoin="round" stroke-linecap="round" />
+<circle cx="558" cy="154" r="10.0" fill="#6FC3FF"/>
+<circle cx="558" cy="154" r="6.0" fill="#122338"/>
+<rect x="18" y="170" width="72" height="24" rx="4" fill="#6FC3FF" stroke="none" stroke-width="0"/>
+<path d="M56 182 H216 L229 195 H257 L270 182 H466" fill="none" stroke="#6FC3FF" stroke-width="6" stroke-linejoin="round" stroke-linecap="round" />
+<circle cx="466" cy="182" r="10.0" fill="#6FC3FF"/>
+<circle cx="466" cy="182" r="6.0" fill="#122338"/>
+<path d="M312 23 V182" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M303 23 h18" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M303 182 h18" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" />
+<text x="302" y="52" fill="#FFFFFF" font-size="22" font-weight="700" text-anchor="end">159 mil</text>
+</g>
+<g transform="translate(676 19)">
+<rect x="0" y="0" width="604" height="216" rx="7" fill="#122338" stroke="none" stroke-width="0"/>
+<text x="0" y="248" fill="#006E5B" font-size="21" font-weight="700" text-anchor="start">改后</text>
+<text x="62" y="248" fill="#14283C" font-size="20" font-weight="500" text-anchor="start">先沿焊盘长轴直出，再按允许间距收束。</text>
+<path d="M210 8 H590 V76 H278 Z Z" fill="#1C806D"/>
+<circle cx="285" cy="42" r="11.0" fill="#42D4AA"/>
+<circle cx="285" cy="42" r="6.0" fill="#122338"/>
+<circle cx="422" cy="42" r="11.0" fill="#42D4AA"/>
+<circle cx="422" cy="42" r="6.0" fill="#122338"/>
+<circle cx="566" cy="42" r="11.0" fill="#42D4AA"/>
+<circle cx="566" cy="42" r="6.0" fill="#122338"/>
+<rect x="18" y="11" width="72" height="24" rx="4" fill="#6FC3FF" stroke="none" stroke-width="0"/>
+<path d="M56 23 H184 L259 98 H533" fill="none" stroke="#6FC3FF" stroke-width="6" stroke-linejoin="round" stroke-linecap="round" />
+<circle cx="533" cy="98" r="10.0" fill="#6FC3FF"/>
+<circle cx="533" cy="98" r="6.0" fill="#122338"/>
+<rect x="18" y="64" width="72" height="24" rx="4" fill="#6FC3FF" stroke="none" stroke-width="0"/>
+<path d="M56 76 H195 L245 126 H533" fill="none" stroke="#6FC3FF" stroke-width="6" stroke-linejoin="round" stroke-linecap="round" />
+<circle cx="533" cy="126" r="10.0" fill="#6FC3FF"/>
+<circle cx="533" cy="126" r="6.0" fill="#122338"/>
+<rect x="18" y="117" width="72" height="24" rx="4" fill="#6FC3FF" stroke="none" stroke-width="0"/>
+<path d="M56 129 H206 L231 154 H533" fill="none" stroke="#6FC3FF" stroke-width="6" stroke-linejoin="round" stroke-linecap="round" />
+<circle cx="533" cy="154" r="10.0" fill="#6FC3FF"/>
+<circle cx="533" cy="154" r="6.0" fill="#122338"/>
+<rect x="18" y="170" width="72" height="24" rx="4" fill="#6FC3FF" stroke="none" stroke-width="0"/>
+<path d="M56 182 H533" fill="none" stroke="#6FC3FF" stroke-width="6" stroke-linejoin="round" stroke-linecap="round" />
+<circle cx="533" cy="182" r="10.0" fill="#6FC3FF"/>
+<circle cx="533" cy="182" r="6.0" fill="#122338"/>
+<path d="M312 98 V182" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M303 98 h18" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M303 182 h18" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" />
+<text x="363" y="51" fill="#FFFFFF" font-size="23" font-weight="700" text-anchor="middle">84 mil</text>
+<path d="M312 85 V65 H368" fill="none" stroke="#FFFFFF" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" />
+</g>
+</g>
+<g id="comparison-3" transform="translate(0 764)">
+<text x="40" y="0" fill="#317581" font-size="23" font-weight="700" text-anchor="start">03</text>
+<text x="89" y="0" fill="#14283C" font-size="25" font-weight="700" text-anchor="start">供电和回流</text>
+<text x="314" y="0" fill="#425A70" font-size="20" font-weight="500" text-anchor="start">两条铜带各宽 80 mil。扣除异网孔的避让区，再量单段连续铜宽。</text>
+<g transform="translate(40 19)">
+<rect x="0" y="0" width="604" height="216" rx="7" fill="#122338" stroke="none" stroke-width="0"/>
+<text x="0" y="248" fill="#AB362B" font-size="21" font-weight="700" text-anchor="start">改前</text>
+<text x="62" y="248" fill="#14283C" font-size="20" font-weight="500" text-anchor="start">两个异网孔横排，两条通道同时被挤窄。</text>
+<rect x="16" y="16" width="572" height="80" rx="0" fill="#FA9949" stroke="none" stroke-width="0"/>
+<circle cx="274" cy="24" r="26" fill="#122338" clip-path="url(#limits)"/>
+<circle cx="274" cy="24" r="14.0" fill="#6FC3FF"/>
+<circle cx="274" cy="24" r="7.0" fill="#122338"/>
+<circle cx="274" cy="88" r="26" fill="#122338" clip-path="url(#limits)"/>
+<circle cx="274" cy="88" r="14.0" fill="#6FC3FF"/>
+<circle cx="274" cy="88" r="7.0" fill="#122338"/>
+<path d="M274 50 V62" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M268 50 h12" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M268 62 h12" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" />
+<rect x="372" y="37" width="115" height="38" rx="4" fill="#122338" stroke="none" stroke-width="0"/>
+<text x="429" y="64" fill="#FFFFFF" font-size="22" font-weight="700" text-anchor="middle">12 mil</text>
+<path d="M282 56.0 H365" fill="none" stroke="#122338" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="4 5"/>
+<text x="46" y="64" fill="#122338" font-size="23" font-weight="700" text-anchor="start">供电</text>
+<path d="M116 56 H194" fill="none" stroke="#122338" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M183 45 l11 11 l-11 11" fill="none" stroke="#122338" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" />
+<rect x="16" y="120" width="572" height="80" rx="0" fill="#42D4AA" stroke="none" stroke-width="0"/>
+<circle cx="274" cy="128" r="26" fill="#122338" clip-path="url(#limits)"/>
+<circle cx="274" cy="128" r="14.0" fill="#6FC3FF"/>
+<circle cx="274" cy="128" r="7.0" fill="#122338"/>
+<circle cx="274" cy="192" r="26" fill="#122338" clip-path="url(#limits)"/>
+<circle cx="274" cy="192" r="14.0" fill="#6FC3FF"/>
+<circle cx="274" cy="192" r="7.0" fill="#122338"/>
+<path d="M274 154 V166" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M268 154 h12" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M268 166 h12" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" />
+<rect x="372" y="141" width="115" height="38" rx="4" fill="#122338" stroke="none" stroke-width="0"/>
+<text x="429" y="168" fill="#FFFFFF" font-size="22" font-weight="700" text-anchor="middle">12 mil</text>
+<path d="M282 160.0 H365" fill="none" stroke="#122338" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="4 5"/>
+<text x="46" y="168" fill="#122338" font-size="23" font-weight="700" text-anchor="start">回流</text>
+<path d="M116 160 H194" fill="none" stroke="#122338" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M127 149 l-11 11 l11 11" fill="none" stroke="#122338" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" />
+</g>
+<g transform="translate(676 19)">
+<rect x="0" y="0" width="604" height="216" rx="7" fill="#122338" stroke="none" stroke-width="0"/>
+<text x="0" y="248" fill="#006E5B" font-size="21" font-weight="700" text-anchor="start">改后</text>
+<text x="62" y="248" fill="#14283C" font-size="20" font-weight="500" text-anchor="start">沿通道排孔，复查所有穿过的铜层。</text>
+<rect x="16" y="16" width="572" height="80" rx="0" fill="#FA9949" stroke="none" stroke-width="0"/>
+<circle cx="274" cy="24" r="26" fill="#122338" clip-path="url(#limits)"/>
+<circle cx="274" cy="24" r="14.0" fill="#6FC3FF"/>
+<circle cx="274" cy="24" r="7.0" fill="#122338"/>
+<circle cx="338" cy="24" r="26" fill="#122338" clip-path="url(#limits)"/>
+<circle cx="338" cy="24" r="14.0" fill="#6FC3FF"/>
+<circle cx="338" cy="24" r="7.0" fill="#122338"/>
+<path d="M274 50 V96" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M268 50 h12" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M268 96 h12" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" />
+<rect x="372" y="37" width="115" height="38" rx="4" fill="#122338" stroke="none" stroke-width="0"/>
+<text x="429" y="64" fill="#FFFFFF" font-size="22" font-weight="700" text-anchor="middle">46 mil</text>
+<path d="M282 73.0 H365" fill="none" stroke="#122338" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="4 5"/>
+<text x="46" y="64" fill="#122338" font-size="23" font-weight="700" text-anchor="start">供电</text>
+<path d="M116 56 H194" fill="none" stroke="#122338" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M183 45 l11 11 l-11 11" fill="none" stroke="#122338" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" />
+<rect x="16" y="120" width="572" height="80" rx="0" fill="#42D4AA" stroke="none" stroke-width="0"/>
+<circle cx="274" cy="192" r="26" fill="#122338" clip-path="url(#limits)"/>
+<circle cx="274" cy="192" r="14.0" fill="#6FC3FF"/>
+<circle cx="274" cy="192" r="7.0" fill="#122338"/>
+<circle cx="338" cy="192" r="26" fill="#122338" clip-path="url(#limits)"/>
+<circle cx="338" cy="192" r="14.0" fill="#6FC3FF"/>
+<circle cx="338" cy="192" r="7.0" fill="#122338"/>
+<path d="M274 120 V166" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M268 120 h12" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M268 166 h12" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" />
+<rect x="372" y="141" width="115" height="38" rx="4" fill="#122338" stroke="none" stroke-width="0"/>
+<text x="429" y="168" fill="#FFFFFF" font-size="22" font-weight="700" text-anchor="middle">46 mil</text>
+<path d="M282 143.0 H365" fill="none" stroke="#122338" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="4 5"/>
+<text x="46" y="168" fill="#122338" font-size="23" font-weight="700" text-anchor="start">回流</text>
+<path d="M116 160 H194" fill="none" stroke="#122338" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M127 149 l-11 11 l11 11" fill="none" stroke="#122338" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" />
+</g>
+</g>
+<path d="M40 1057 H1280" fill="none" stroke="#B1C3CC" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" />
+<text x="40" y="1094" fill="#425A70" font-size="19" font-weight="500" text-anchor="start">每行两图同尺度。白线标出测量位置。图中数值只用于几何对照，实际间距与载流能力需按项目复核。</text>
+</g>
+</svg>
