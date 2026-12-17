@@ -39,18 +39,24 @@
 以下仅示范接口。`widths.json` 使用真实网名，例外说明指向项目证据。复用时按板重建，不复制数值。
 
 ```json
-{"SCL":[8],"VCC":[12,24],"D+":{"mil":[5.3],"evidence":"本项目阻抗计算图及适用外层"}}
+{"SCL":[8],"VCC":[12,24],"D+":{"layers":{"1":{"mil":[5.3],"evidence":"本项目顶层阻抗计算图"}}}}
 ```
+
+`layers` 的键用原生层号。此例只放行顶层的 D+。直接写 `[8]` 或不加 `layers` 的例外将对所有层生效。逐一检查例外依据和适用区段，程序无法判断说明文字是否属实。
 
 [route_check.py](../scripts/route_check.py) 只读，使用 Python 3.9 及以上标准库。将待发给 API 的线段和实际回读分别映射为如下格式。原始坐标不变，单位统一传入。实际检查保留过孔、器件焊盘以协助区分端点。整板复核需要覆盖所有线段。
 
 ```json
-{"lines":[{"Net":"SCL","Layer":1,"StartX":0,"StartY":0,"EndX":40,"EndY":0,"LineWidth":8}],"vias":[],"parts":[]}
+{"Line":[{"net":"SCL","layer":1,"startX":0,"startY":0,"endX":40,"endY":0,"lineWidth":8}],"Via":[{"net":"SCL","x":40,"y":0,"holeDiameter":12,"diameter":18,"viaType":0}],"Pad":[]}
 ```
 
 ```sh
 python scripts/route_check.py widths.json plan.json --unit mil
-python scripts/route_check.py widths.json read.json --unit mil
+python scripts/route_check.py widths.json read.json --unit mil --plan plan.json
 ```
 
-计划与回读覆盖范围一致时可在第二条命令后加 `--plan plan.json` 检查漏段、移段或变径。退出码 2 表示输入不可用，1 表示发现违规，0 仍需查看 review。将错误对应到调用参数或实物，纠正后复跑。复核项要回看接点、同网填充和实际铜边。多宽度网络另查每次变径的用途与长度。工具不判断整网载流、铺铜、过孔、闭合边和装配。环境不能运行时按同口径独立计算并留存结果。
+`--plan` 要求同范围全量计划。核直线漏段、移段、变径及每个通孔的网络、位置、孔径和外径。没有孔传空数组，省略表示缺数据。`via_comparison` 应为 `compared` 且无差异。若两次范围不同，分别单跑，另核差异。传入 `Fill / Pour / Region` 时附查简单直线轮廓和闭合边。含圆弧、异形和未提供的轮廓另看原图与实铜。
+
+先用默认精度。若多个差异只来自原生坐标量化，保留首次报告，证实精度后才用 `--coord-tol-mil` 复查。比如实际回读精度为 0.0001 mil 时按该值核对。只对计划与回读之间能唯一配对的坐标生效，不放宽走线宽度和孔尺寸。看 `coord_shifts` 中的方向、最大偏差和数量，不用几何容差豁免真实断路。
+
+退出码 2 表示输入不可用，1 表示发现违规，0 仍需查看 review。将错误对应到调用参数或实物，纠正后复跑。复核项要回看接点、同网填充和实际铜边。多宽度网络另查每次变径的用途与长度。工具不判断整网载流、通孔实际接铜、有效铺铜形状、参考面和装配。环境不能运行时按同口径独立计算并留存结果。

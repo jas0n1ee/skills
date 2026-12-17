@@ -1,23 +1,38 @@
 #!/usr/bin/env python3
-"""JLCEDA Pro 直线段离线筛查，Python 3.9+，只读 JSON。
+"""JLCEDA Pro 直线段及通孔离线筛查，Python 3.9+，只读 JSON。
 
 python3 -B route_check.py widths.json plan.json --unit mil
 python3 -B route_check.py widths.json read.json --unit mil --plan plan.json
 widths.json 按实际网名预设，禁止从待查走线反推。单位固定 mil。
-{"SCL":[8],"VCC":[12,24],"DP":{"mil":[5.3],"evidence":"阻抗计算单第 2 行"}}
+{"SCL":[8],"VCC":[12,24],"DP":{"layers":{"1":{"mil":[5.3],"evidence":"计算单第 2 行"},"2":[6]}}}
+layers 只放行列出的 API 铜层。直接写数组或带 mil 和 evidence 的对象即适用全层。
 plan/read 为同格式。unit 或 --unit 必填，所有长度统一用 mil 或 mm。
 {"unit":"mil","lines":[{"Net":"SCL","Layer":1,"StartX":0,"StartY":0,
- "EndX":40,"EndY":0,"LineWidth":8}],"vias":[],"parts":[]}
-可带原生 PrimitiveId、vias、parts[].pins 或 pads。焊盘取 Net Layer X Y
-Pad Rotation，通孔 via 取 Net X Y Diameter。板内绝对坐标，角度用度。
+ "EndX":40,"EndY":0,"LineWidth":8}],"vias":[{"Net":"SCL","X":40,
+ "Y":0,"Diameter":18,"HoleDiameter":12,"ViaType":0}],"pads":[]}
+原生回读可直接用 Line/Via/Pad/Arc/Polyline 替代 lines/vias/pads/arcs/polylines，
+字段首字母可小写。上例也可写作 {"Line":[{"net":"SCL","layer":1,"startX":0,
+ "startY":0,"endX":40,"endY":0,"lineWidth":8}],"Via":[{"net":"SCL","x":40,
+ "y":0,"diameter":18,"holeDiameter":12,"viaType":0}],"Pad":[]} 并指定 --unit mil。
+可附 primitiveId。pads 或 parts[].pins 取 net layer x y pad rotation，板内绝对坐标，角度用度。
 仅支持 RECT、OVAL、ELLIPSE。盲埋孔及铜层弧线、折线另核。
-线宽容差 0.0001 mil，斜率分量容差 0.001 mil，端点按 mil 保留 6 位合并。
---plan 比较同范围完整直线集，允许反向与共线拆并。阶段间计划不同则各自检查。
+线宽容差 0.0001 mil，斜率分量容差 0.001 mil，仅转角图按 mil 保留 6 位合并。
+--plan 比较同范围完整直线集，允许反向与共线拆并。计划含 vias 时按网、坐标、外径、孔径核孔。
+[] 表示确认无孔。计划省略 vias 时跳过对孔，孔径缺失时仅核其余字段，均见 review。
+先按默认 0 比对。仅在已确认 API 坐标量化边界时，按实际精度显式重查，例如
+python3 -B route_check.py widths.json read.json --unit mil --plan plan.json --coord-tol-mil 0.0001
+仅匹配同网、同层、同宽、同轴、同符号计数的端点或同网通孔。每轴须在限内，歧义报错。
+coord_shifts 分 endpoint 和 via，matches 按最大分量降序，delta_mil 为回读减计划。
+count 含 float_noise（每轴至多 4 ULP 且不超过 1e-10 mil），tolerance_count 单列启用容差的匹配。
+不向其他检查传递坐标容差。坐标相符时仍须看 errors 和 review，特别是线宽、孔径及缺失字段。
 返回 2 输入错误，1 违规，0 无硬错误。review 仍须按实际铜形复查。
-不查连接性、载流、填充、间距或 DRC。不得用本工具代替逐层实铜和钻孔检查。
+附原生 Fill、Pour、Region 可筛直线轮廓，含闭合边，复杂形状另审。
+不查连接性、载流、实铜、间距或 DRC。不得用本工具代替逐层实铜和钻孔检查。
 """
 import argparse
+from bisect import bisect_left, bisect_right
 from collections import Counter, defaultdict
+from decimal import Decimal
 import json
 import math
 from pathlib import Path
@@ -51,11 +66,13 @@ def number(x):
     return x
 
 
+def coordinate(x, scale):
+    x = number(x)
+    return x if scale == 1 else number(float(Decimal(str(x)) / Decimal('0.0254')))
+
+
 def rules(data):
-    require(isinstance(data, dict) and data, '缺线宽表')
-    result = {}
-    for net, spec in data.items():
-        require(isinstance(net, str) and net.strip() and net != '*', '使用确切网名')
+    def widths(net, spec):
         special = isinstance(spec, dict)
         if special:
             require(set(spec) == {'mil', 'evidence'} and isinstance(spec['evidence'], str)
@@ -64,8 +81,39 @@ def rules(data):
         require(isinstance(spec, list) and spec, f'{net} 线宽须为非空数组')
         for w in spec:
             require(number(w) > 0 and (special or w == int(w)), f'{net} 普通线宽须为正整数 mil，收到 {w}')
-        result[net] = spec
+        return spec
+
+    require(isinstance(data, dict) and data, '缺线宽表')
+    result = {}
+    for net, spec in data.items():
+        require(isinstance(net, str) and net.strip() and net != '*', '使用确切网名')
+        if isinstance(spec, dict) and set(spec) == {'layers'}:
+            layers = spec['layers']
+            require(isinstance(layers, dict) and layers and set(layers) <= set(map(str, COPPER)),
+                    f'{net} 逐层线宽须按 API 铜层编号填写')
+            result[net] = {int(k): widths(net, v) for k, v in layers.items()}
+        else:
+            result[net] = widths(net, spec)
     return result
+
+
+def normalize(data):
+    require(isinstance(data, dict), '输入应为对象')
+    doc = dict(data)
+    for raw, key in [('Line','lines'), ('Via','vias'), ('Pad','pads'),
+                     ('Arc','arcs'), ('Polyline','polylines')]:
+        if raw in doc:
+            require(key not in doc, f'{raw} 和 {key} 重复')
+            doc[key] = doc.pop(raw)
+        if key in doc:
+            require(isinstance(doc[key], list), f'{key} 须为数组')
+            doc[key] = [fields(r) for r in doc[key]]
+    return doc
+
+
+def fields(row):
+    require(isinstance(row, dict), '图元应为对象')
+    return unique([(k[:1].upper()+k[1:], v) for k, v in row.items()])
 
 
 def records(data, unit):
@@ -75,8 +123,7 @@ def records(data, unit):
     require(units and units[0] in ('mil', 'mm') and all(u == units[0] for u in units),
             '明确统一 unit 或 --unit，只能为 mil 或 mm')
     scale = 1 if units[0] == 'mil' else 1 / 0.0254
-    for key in ('arcs', 'polylines', 'vias', 'pads', 'parts'):
-        require(isinstance(data.get(key, []), list), f'{key} 须为数组')
+    require(isinstance(data.get('parts', []), list), 'parts 须为数组')
     for key in ('arcs', 'polylines'):
         for item in data.get(key, []):
             require(type(item['Layer']) is int and item['Layer'] not in COPPER, f'有铜层 {key}，须另核并明确拆出直线检查范围')
@@ -88,7 +135,7 @@ def records(data, unit):
             require(type(layer) is int and layer in COPPER, f'核对铜层原生编号 {layer}')
             w = number(row['LineWidth']) * scale
             require(w > 0, '非正线宽')
-            a, b = [tuple(round(number(row[k + d]) * scale, 6) for d in 'XY')
+            a, b = [tuple(coordinate(row[k + d], scale) for d in 'XY')
                     for k in ('Start', 'End')]
             items.append((net, layer, a, b, w, row.get('PrimitiveId') or f'lines[{i}]'))
         except (ValueError, KeyError, TypeError) as exc:
@@ -96,16 +143,35 @@ def records(data, unit):
     return units[0], scale, items
 
 
-def contacts(data, scale):
+def via_map(data, scale, source, review):
+    result = {}
+    for i, row in enumerate(data.get('vias', [])):
+        net = row['Net']
+        loc = dict(net=net, at=tuple(coordinate(row[k], scale) for k in 'XY'),
+                   id=row.get('PrimitiveId') or f'vias[{i}]')
+        require(isinstance(net, str) and net.strip(), f'{source} vias[{i}] 空网名')
+        d, kind = number(row['Diameter'])*scale, row.get('ViaType', 0)
+        require(d > 0 and type(kind) is int and kind == 0, f'{source} vias[{i}] 需通孔外径，盲埋孔另核')
+        hole = None
+        if 'HoleDiameter' in row:
+            hole = number(row['HoleDiameter'])*scale
+            require(0 < hole < d, f'{source} vias[{i}] 孔径错误')
+        else:
+            review.append(dict(loc, issue='missing_context', source=source, field='holeDiameter'))
+        key = net, loc['at']
+        require(key not in result, f'{source} vias[{i}] 同网同位重复通孔')
+        result[key] = dict(id=loc['id'], diameter=d, hole=hole)
+    return result
+
+
+def contacts(data, scale, vias):
     shapes = defaultdict(list)
-    for row in data.get('vias', []):
-        r = number(row['Diameter']) * scale / 2
-        require(r > 0 and row.get('ViaType', 0) == 0, '须提供通孔 via 外径，盲埋孔另核')
-        shapes[row['Net']].append((12, number(row['X'])*scale, number(row['Y'])*scale,
-                                   'OVAL', r, r, 1, 0, 'via'))
+    for (net, (x, y)), via in vias.items():
+        r = via['diameter']/2
+        shapes[net].append((12, x, y, 'OVAL', r, r, 1, 0, 'via'))
     pins = list(data.get('pads', []))
     for part in data.get('parts', []):
-        pins.extend(part['pins'])
+        pins.extend(fields(r) for r in part['pins'])
     for row in pins:
         if not row['Net']:
             continue
@@ -138,27 +204,108 @@ def covered(p, layer, shapes):
         return kind
 
 
-def audit(data, widths, unit=None, plan=None):
+def boundaries(data, scale, errors, review, source):
+    """Check simple polygon outlines, never infer the effective copper from them."""
+    counts = Counter()
+    for kind in ('Fill', 'Pour', 'Region'):
+        for i, raw in enumerate(data.get(kind, [])):
+            row = fields(raw)
+            layer = row.get('Layer')
+            if kind != 'Region' and type(layer) is int and layer not in COPPER:
+                continue
+            info = dict(source=source, kind=kind, layer=layer, net=row.get('Net'),
+                        id=row.get('PrimitiveId') or f'{kind}[{i}]')
+            shape = row.get('ComplexPolygon')
+            poly = shape.get('polygon') if isinstance(shape, dict) else None
+            # Only the native, straight x/y path form is unambiguous here.
+            if not isinstance(poly, list) or any(type(n) not in (float, int) and n != 'L' for n in poly):
+                review.append(dict(info, issue='complex_boundary'))
+                counts['manual'] += 1
+                continue
+            xy = [number(n)*scale for n in poly if n != 'L']
+            require(len(xy) >= 6 and len(xy) % 2 == 0, f'{kind}[{i}] 坐标不完整')
+            pts = list(zip(xy[::2], xy[1::2]))
+            counts['checked'] += 1
+            for a, b in zip(pts, pts[1:] + pts[:1]):
+                dx, dy = abs(a[0]-b[0]), abs(a[1]-b[1])
+                if min(dx, dy, abs(dx-dy)) > EPS:
+                    errors.append(dict(info, issue='boundary_slope', at=a, end=b))
+    return dict(counts)
+
+
+def pairs(expected, actual, tol, errors, shifts, **info):
+    """Match only mutually unique candidates. Never snap a point or reuse it."""
+    order = sorted(actual)
+    xs = [p[0] for p in order]
+    forward, reverse = defaultdict(list), defaultdict(list)
+    offsets = {}
+    for p in sorted(expected):
+        # The window only shortlists candidates. Compare decimal components below.
+        i = bisect_left(xs, p[0]-tol-1e-9)
+        j = bisect_right(xs, p[0]+tol+1e-9)
+        for q in order[i:j]:
+            if abs(p[1]-q[1]) > tol+1e-9:
+                continue
+            d = tuple(float(Decimal(str(y))-Decimal(str(x))) for x, y in zip(p, q))
+            noise = all(abs(z) <= min(1e-10, 4*max(math.ulp(x), math.ulp(y)))
+                        for x, y, z in zip(p, q, d))
+            if noise or max(map(abs, d)) <= tol:
+                forward[p].append(q)
+                reverse[q].append(p)
+                offsets[p, q] = d, noise
+    for source, table in [('plan', forward), ('input', reverse)]:
+        for p, candidates in table.items():
+            if len(candidates) > 1:
+                errors.append(dict(info, issue='ambiguous_coord', source=source, at=p, candidates=candidates))
+    used = set()
+    for p in sorted(expected):
+        if len(forward[p]) != 1 or len(reverse[forward[p][0]]) != 1:
+            yield p, None
+            continue
+        q = forward[p][0]
+        used.add(q)
+        if p != q:
+            d, noise = offsets[p, q]
+            shifts.append(dict(info, plan_at=p, actual_at=q, delta_mil=d, float_noise=noise,
+                               max_component_mil=max(map(abs, d))))
+        yield p, q
+    for q in sorted(set(actual)-used):
+        yield None, q
+
+
+def audit(data, widths, unit=None, plan=None, coord_tol_mil=0):
+    require(0 <= number(coord_tol_mil) <= 0.001 and (plan is not None or coord_tol_mil == 0),
+            '--coord-tol-mil 只用于 --plan 坐标对比，范围 0 至 0.001')
     limits = rules(widths)
+    data = normalize(data)
     src, scale, items = records(data, unit)
-    shapes = contacts(data, scale)
     errors, review = [], []
+    checked = boundaries(data, scale, errors, review, 'input')
+    vias = via_map(data, scale, 'input', review)
+    shapes = contacts(data, scale, vias)
+    via_status = 'not_requested'
     for key in ('vias', 'pads'):
         if key not in data and not (key == 'pads' and 'parts' in data):
-            review.append(dict(issue='missing_context', field=key))
+            review.append(dict(issue='missing_context', source='input', field=key))
     groups = defaultdict(list)
-    balance = Counter()
+    ends = defaultdict(lambda: {-1: set(), 1: set()})
+    shifts = []
     counts = Counter()
 
     def add(rows, sign):
+        # Cancel only exact collinear split points within each source.
+        balance = Counter()
         for net, layer, a, b, width, ident in rows:
             loc = dict(net=net, layer=layer, at=a, end=b, id=ident, width=width)
             if sign < 0:
                 loc['source'] = 'plan'
             allowed = limits.get(net, [])
+            if isinstance(allowed, dict):
+                allowed = allowed.get(layer, [])
             w = next((x for x in allowed if abs(x - width) <= WIDTH_EPS), None)
             if w is None:
-                errors.append(dict(loc, issue='width' if allowed else 'unmapped', allowed=allowed))
+                issue = 'width' if allowed else 'unmapped_layer' if net in limits else 'unmapped'
+                errors.append(dict(loc, issue=issue, allowed=allowed))
                 w = width
             if sign > 0:
                 counts[w] += 1
@@ -169,21 +316,52 @@ def audit(data, widths, unit=None, plan=None):
             if min(dx, dy, abs(dx-dy)) > EPS:
                 errors.append(dict(loc, issue='slope'))
             if sign > 0:
-                groups[net, layer].append((a, b, w, ident))
+                u, v = (tuple(round(z, 6) for z in p) for p in (a, b))
+                groups[net, layer].append((u, v, w, ident))
             if plan is not None:
                 # 按轴向或斜向统一起终点，抵消编辑器自动产生的共线拆点。
                 start, stop = sorted((a, b), key=lambda p: p[1] if dx <= EPS else p[0])
                 axis = 'V' if dx <= EPS else 'H' if dy <= EPS else '/' if start[1] < stop[1] else '\\'
-                balance[net, layer, w, axis, start] += sign
-                balance[net, layer, w, axis, stop] -= sign
+                balance[net, layer, w, axis, start] += 1
+                balance[net, layer, w, axis, stop] -= 1
+        for (net, layer, w, axis, p), n in balance.items():
+            if n:
+                ends[net, layer, w, axis, n][sign].add(p)
 
     add(items, 1)
     if plan is not None:
-        add(records(plan, unit)[2], -1)
-        for (net, layer, w, axis, p), diff in balance.items():
-            if diff:
-                errors.append(dict(issue='plan_delta', net=net, layer=layer, at=p,
-                                   width=w, axis=axis, signed_delta=diff))
+        plan = normalize(plan)
+        _, factor, planned = records(plan, unit)
+        boundaries(plan, factor, errors, review, 'plan')
+        add(planned, -1)
+        for (net, layer, w, axis, n), sides in ends.items():
+            info = dict(kind='endpoint', net=net, layer=layer, width=w, axis=axis, signed_count=n)
+            for p, q in pairs(sides[-1], sides[1], coord_tol_mil, errors, shifts, **info):
+                if p is None or q is None:
+                    errors.append(dict(info, issue='plan_delta', at=p or q, signed_delta=-n if p else n,
+                                       source='plan' if p else 'input'))
+        if 'vias' not in plan:
+            via_status = 'no_plan_vias'
+            review.append(dict(issue='missing_context', source='plan', field='vias'))
+        elif 'vias' not in data:
+            via_status = 'no_input_vias'
+            errors.append(dict(issue='missing_via_readback'))
+        else:
+            expected = via_map(plan, factor, 'plan', review)
+            by_net = defaultdict(lambda: ({}, {}))
+            via_status = 'compared'
+            for side, rows in enumerate((expected, vias)):
+                for (net, point), via in rows.items():
+                    by_net[net][side][point] = via
+                    if via['hole'] is None:
+                        via_status = 'partial'
+            for net, (left, right) in by_net.items():
+                for p, q in pairs(left, right, coord_tol_mil, errors, shifts, kind='via', net=net):
+                    a, b = left.get(p), right.get(q)
+                    if not a or not b or any(a[k] is not None and b[k] is not None and
+                                             abs(a[k]-b[k]) > WIDTH_EPS for k in ('diameter', 'hole')):
+                        errors.append(dict(issue='via_plan_delta', net=net, at=p or q, plan=a, actual=b,
+                                           plan_at=p, actual_at=q))
 
     for (net, layer), lines in groups.items():
         graph = defaultdict(list)
@@ -226,9 +404,18 @@ def audit(data, widths, unit=None, plan=None):
                     review.append(dict(issue='short_jog', net=net, layer=layer, at=p, end=q,
                                        length=math.dist(p, q), width=w, ids=ids))
 
-    return dict(input_unit=src, report_unit='mil', lines=len(items), nets=len({x[0] for x in items}),
+    shifts.sort(key=lambda s: -s['max_component_mil'])
+
+    def summary(kind):
+        rows = [s for s in shifts if s['kind'] == kind]
+        noise = sum(s['float_noise'] for s in rows)
+        return dict(count=len(rows), float_noise=noise, tolerance_count=len(rows)-noise,
+                    max_component_mil=rows[0]['max_component_mil'] if rows else 0, matches=rows)
+
+    return dict(boundaries=checked, input_unit=src, report_unit='mil', lines=len(items), nets=len({x[0] for x in items}),
+                coord_tol_mil=coord_tol_mil, coord_shifts={k:summary(k) for k in ('endpoint','via')},
                 width_counts=dict(sorted(counts.items())), plan_compared=plan is not None,
-                errors=errors, review=review)
+                vias=len(vias), via_comparison=via_status, errors=errors, review=review)
 
 
 def main():
@@ -237,10 +424,12 @@ def main():
     cli.add_argument('input')
     cli.add_argument('--unit', choices=['mil', 'mm'])
     cli.add_argument('--plan', help='同范围完整计划，与回读对比')
+    cli.add_argument('--coord-tol-mil', type=float, default=0,
+                     help='仅对比计划端点和孔位的单轴偏差。默认 0，最大 0.001 mil')
     args = cli.parse_args()
     try:
         result = audit(load(args.input), load(args.widths), args.unit,
-                       load(args.plan) if args.plan else None)
+                       load(args.plan) if args.plan else None, args.coord_tol_mil)
         print(json.dumps(result, ensure_ascii=False, allow_nan=False))
         return int(bool(result['errors']))
     except (ValueError, KeyError, TypeError, OSError, OverflowError, AttributeError) as exc:

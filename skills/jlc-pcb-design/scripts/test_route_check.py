@@ -27,6 +27,22 @@ class TestRouteCheck(unittest.TestCase):
     origin, joint = (0, 0), (40, 0)
     left = segment(origin, joint)
     up = segment(joint, (40, 20))
+    via = dict(Net='IO', X=40, Y=0, HoleDiameter=12, Diameter=18)
+
+    def test_native_outline(self):
+        doc = board(self.left)
+        for key in ['Fill', 'Pour', 'Region']:
+            row = dict(layer=1, net='IO', complexPolygon={'polygon': [0,0,'L',10,0,10,5]})
+            doc[key] = [row]
+            self.assertEqual(issues(doc), ['boundary_slope'])
+            row['complexPolygon']['polygon'].append(0)
+            with self.assertRaises(ValueError):
+                issues(doc)
+            row['complexPolygon']['polygon'] = [0,0,'L',10,0,10,10,0,0]
+            self.assertEqual(issues(doc), [])
+            row['complexPolygon']['polygon'] = [10,0,'ARC',90,0,10]
+            self.assertIn('complex_boundary', issues(doc, 'review'))
+            del doc[key]
 
     def test_width(self):
         for bad in (6.9, 7.1, 8.0005):
@@ -52,6 +68,67 @@ class TestRouteCheck(unittest.TestCase):
                     dict(board(self.left),arcs=[{'Layer':1}])):
             with self.subTest(doc=bad), self.assertRaises(ValueError):
                 issues(bad)
+
+    def test_layer_rules(self):
+        top = dict(self.left, LineWidth=5.3)
+        bottom = dict(self.left, Layer=2)
+        profile = {'mil':[5.3], 'evidence':'stackup-A, L1'}
+        widths = {'IO': {'layers': {'1':profile, '2':[8]}}}
+        self.assertFalse(issues(board(top,bottom), widths=widths))
+        for wrong in (dict(top,Layer=2), self.left):
+            self.assertEqual(issues(board(wrong), widths=widths), ['width'])
+        self.assertEqual(issues(board(dict(top, Layer=15)), widths=widths), ['unmapped_layer'])
+        for bad in ({}, {'3':[8]}, {'01':[8]}, {'1':[5.3]}, {'2':{'mil':[5.3]}}):
+            with self.subTest(layers=bad), self.assertRaises(ValueError):
+                issues(board(top), widths={'IO': {'layers':bad}})
+
+    def test_native(self):
+        line = dict(net='IO', layer=1, startX=0, startY=0, endX=40, endY=0, lineWidth=8,
+                    primitiveId='line1')
+        via = dict(net='IO', x=40, y=0, diameter=18, holeDiameter=12, viaType=0)
+        raw = dict(Line=[line], Via=[via], Pad=[], Polyline=[dict(layer=3)], Arc=[])
+        plan = dict(board(self.left), vias=[self.via])
+        r = c.audit(raw, {'IO':[8]}, 'mil', plan)
+        self.assertEqual((r['errors'],r['review'],r['via_comparison']), ([],[],'compared'))
+        raw = dict(raw, unit='mil')
+        self.assertEqual(issues(plan, plan=raw), [])
+        for bad in (dict(raw, lines=[]), dict(raw, vias=[]), dict(raw, Arc=[dict(layer=1)]),
+                    dict(raw, Line=[dict(line, Net='IO')]), dict(raw, Polyline=[dict(layer=15)])):
+            with self.assertRaises(ValueError):
+                issues(bad)
+        pad = dict(net='IO', x=40, y=0, layer=1, pad=['RECT',16,10], rotation=0)
+        doc = dict(raw, Line=[line,self.up], Via=[], Pad=[pad])
+        self.assertEqual(issues(doc, 'review'), ['contact_turn'])
+
+    def test_via_compare(self):
+        original = dict(board(self.left), vias=[self.via])
+        other = dict(self.via, X=10)
+        mm = dict(board(segment((0,0),(1.016,0),0.2032)), unit='mm',
+                  vias=[dict(self.via,X=1.016,Diameter=0.4572,HoleDiameter=0.3048)])
+        self.assertFalse(issues(mm, plan=original))
+        for vias in ([], [self.via,other], [other], [dict(self.via, Y=12)],
+                     [dict(self.via,Net='VCC')], [dict(self.via,HoleDiameter=10)],
+                     [dict(self.via,Diameter=22)]):
+            with self.subTest(vias=vias):
+                self.assertIn('via_plan_delta', issues(dict(original,vias=vias), plan=original))
+        for vias in ([self.via,self.via], [dict(self.via,ViaType=1)],
+                     [dict(self.via,HoleDiameter=18)], [dict(self.via,Net='')]):
+            with self.assertRaises(ValueError):
+                issues(dict(original,vias=vias))
+
+    def test_missing_via_context(self):
+        original = dict(board(self.left), vias=[self.via])
+        legacy = dict(unit='mil', lines=[self.left])
+        r = c.audit(original, {'IO':[8]}, plan=legacy)
+        self.assertEqual((r['errors'],r['via_comparison']), ([], 'no_plan_vias'))
+        self.assertIn(dict(issue='missing_context',source='plan',field='vias'), r['review'])
+        self.assertIn('missing_via_readback', issues(legacy, plan=original))
+        self.assertIn('via_plan_delta', issues(original, plan=board(self.left)))
+        partial = dict(original, vias=[dict(Net='IO',X=40,Y=0,Diameter=18)])
+        r = c.audit(original, {'IO':[8]}, plan=partial)
+        self.assertEqual((r['errors'], r['via_comparison']), ([], 'partial'))
+        self.assertEqual(r['review'][0]['field'], 'holeDiameter')
+        self.assertIn('via_plan_delta', issues(dict(original,vias=[dict(self.via,Diameter=20)]), plan=partial))
 
     def test_turns(self):
         for p in ((60, 20), (60, -20), (60, 0)):
@@ -98,6 +175,83 @@ class TestRouteCheck(unittest.TestCase):
         self.assertEqual(issues(b,plan=a), [])
         for row in (dict(self.left,Layer=2), dict(self.left,StartX=5), dict(self.left,LineWidth=10)):
             self.assertIn('plan_delta', issues(board(row), widths={'IO':[8,10]}, plan=a))
+
+    def test_precision(self):
+        plan = board(self.left)
+        read = board(segment((0.0001,-0.0001),(40.000000123,-0.0001)))
+        widths = {'IO':[8]}
+        strict = c.audit(read,widths,plan=plan)
+        self.assertEqual([e['issue'] for e in strict['errors']], ['plan_delta']*4)
+        r = c.audit(read,widths,plan=plan,coord_tol_mil=0.0001)
+        self.assertFalse(r['errors'])
+        shifts = r['coord_shifts']['endpoint']
+        self.assertEqual((shifts['count'],shifts['tolerance_count'],shifts['max_component_mil']),
+                         (2,2,0.0001))
+        self.assertEqual(shifts['matches'][0]['delta_mil'], (0.0001,-0.0001))
+        self.assertEqual(shifts['matches'][1]['actual_at'][0], 40.000000123)
+        read = board(dict(self.left,EndX=40.000100001))
+        self.assertTrue(c.audit(read,widths,plan=plan,coord_tol_mil=0.0001)['errors'])
+        noise = board(dict(self.left,EndX=40.00000000000001))
+        r = c.audit(noise,widths,plan=plan)
+        self.assertFalse(r['errors'])
+        self.assertEqual(r['coord_shifts']['endpoint']['float_noise'],1)
+        for bad in (-1,0.00101,float('inf'),float('nan'),True):
+            with self.assertRaises(ValueError):
+                c.audit(read,widths,plan=plan,coord_tol_mil=bad)
+        with self.assertRaises(ValueError):
+            c.audit(read,widths,coord_tol_mil=0.0001)
+
+    def test_tolerance_is_local(self):
+        plan = board(self.left)
+        widths = {'IO':[8,9], 'OTHER':[8]}
+        def audit(read):
+            return c.audit(read,widths,plan=plan,coord_tol_mil=0.001)
+        split = board(segment((20,0),(0.001,0)),segment((40.001,0),(20,0)))
+        self.assertFalse(audit(split)['errors'])
+        # An internal gap must never cancel inside the readback alone.
+        split['lines'][1]['EndX'] = 20.0001
+        self.assertTrue(audit(split)['errors'])
+        for change in (dict(Net='OTHER'),dict(Layer=2),dict(LineWidth=9),dict(LineWidth=8.0005),
+                       dict(EndX=0,EndY=40),dict(EndX=-40),dict(EndX=39.99899)):
+            r = audit(board(dict(self.left, StartX=0.0001, **change)))
+            self.assertIn('plan_delta', [e['issue'] for e in r['errors']])
+        self.assertTrue(audit(board(self.left,self.left))['errors'])
+        # No endpoint pair may be reused across two parallel lines.
+        near = board(self.left,segment((0,0.0002),(40,0.0002)))
+        for read, expected in ((plan,near),(near,plan)):
+            r = c.audit(read,widths,plan=expected,coord_tol_mil=0.001)
+            self.assertIn('ambiguous_coord',[e['issue'] for e in r['errors']])
+        broken = dict(plan,Fill=[dict(layer=1,complexPolygon={'polygon':[0,0,'L',10,0,10,4]})])
+        self.assertIn('boundary_slope',[e['issue'] for e in audit(broken)['errors']])
+
+    def test_tolerant_vias(self):
+        doc = lambda *vias: dict(board(self.left),vias=list(vias))
+        plan = doc(self.via)
+        widths = {'IO':[8]}
+        move = dict(self.via,X=40.0001,Y=-0.0001)
+        def audit(read, expected=plan):
+            return c.audit(read,widths,plan=expected,coord_tol_mil=0.0001)
+        r = audit(doc(move))
+        self.assertFalse(r['errors'])
+        self.assertEqual(r['coord_shifts']['via']['matches'][0]['delta_mil'],(0.0001,-0.0001))
+        for read in (doc(),doc(dict(move,X=40.0001001)),doc(dict(move,Net='OTHER')),
+                     doc(dict(move,Diameter=18.01)),doc(dict(move,HoleDiameter=12.01))):
+            self.assertIn('via_plan_delta',[e['issue'] for e in audit(read)['errors']])
+        both = doc(self.via,move)
+        for read, expected in ((plan,both),(both,plan)):
+            r = audit(read,expected)
+            self.assertIn('ambiguous_coord',[e['issue'] for e in r['errors']])
+            self.assertEqual(r['coord_shifts']['via']['count'],0)
+
+    def test_cli_tolerance(self):
+        with tempfile.TemporaryDirectory(dir=Path(__file__).parent) as tmp:
+            files = [Path(tmp)/name for name in ('rules.json','read.json','plan.json')]
+            for path, obj in zip(files,({'IO':[8]},board(dict(self.left,EndX=40.0001)),board(self.left))):
+                path.write_text(json.dumps(obj))
+            for tol,code in (('0',1),('0.0001',0),('0.00101',2)):
+                run = subprocess.run([sys.executable,'-B',c.__file__,*files[:2],'--plan',files[2],
+                                      '--coord-tol-mil',tol], capture_output=True, text=True)
+                self.assertEqual(run.returncode,code,run.stderr)
 
     def test_cli(self):
         with tempfile.TemporaryDirectory(dir=Path(__file__).parent) as tmp:
