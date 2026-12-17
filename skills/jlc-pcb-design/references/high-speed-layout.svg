@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="616" viewBox="0 0 1080 616" role="img" aria-labelledby="title desc">
+<title id="title">高速走线的三处检查</title>
+<desc id="desc">同向折返保持差分间距。在两对之间接地并多点落孔。变压器全层净空和走线层禁铺，分别检查相邻参考铜。</desc>
+<rect width="1080" height="616" fill="#f6f8f7"/>
+<style>
+text{font-family:"PingFang SC","Microsoft YaHei",sans-serif;fill:#152f40;font-size:18px}
+.h{font-size:23px;font-weight:bold}.note{fill:#4a6071;font-size:16px}.card{fill:#102839}
+.p,.n,.g,.bad{stroke-width:5;stroke-linejoin:round;stroke-linecap:round;fill:none}
+.p{stroke:#ffb852}.n{stroke:#62c9ff}.g{stroke:#5bcd9c;stroke-width:8}.bad{stroke:#c07d79}
+</style>
+<defs>
+<g id="via"><circle r="8" fill="#5bcd9c"/><circle r="4" fill="#102839"/></g>
+<g id="rail"><path class="g" d="M598 0H1006"/><use href="#via" x="598"/><use href="#via" x="700"/><use href="#via" x="802"/><use href="#via" x="904"/><use href="#via" x="1006"/></g>
+<g id="pair"><path class="p" d="M586 0H691L716 25H875L900 0H1018"/><path class="n" d="M586 13H685.6L710.6 38H880.4L905.4 13H1018"/></g>
+</defs>
+<text class="h" x="30" y="40">01　补长后沿两根线一起看</text>
+<text class="h" x="558" y="40">02　接地隔离线放在两对之间</text>
+<rect class="card" x="30" y="62" width="492" height="222" rx="10"/>
+<rect class="card" x="558" y="62" width="492" height="222" rx="10"/>
+<path class="p" d="M60 115H132L151 96H211L230 115H320"/>
+<path class="n" d="M60 128H137.4L156.4 109H205.6L224.6 128H320"/>
+<path class="bad" d="M60 224H132L151 205H211L230 224H320M60 237H132L151 256H211L230 237H320"/>
+<path d="M55 172H496" stroke="#345262"/>
+<text x="344" y="115" style="fill:#8be3bd">同向，等距</text>
+<text x="344" y="236" style="fill:#f8b4a7">双边散开，返工</text>
+<use href="#rail" y="86"/><use href="#pair" y="111"/><use href="#rail" y="173"/><use href="#pair" y="197"/><use href="#rail" y="260"/>
+<text class="note" x="30" y="313">对内按阻抗模型定间距。转弯按法线偏移。</text>
+<text class="note" x="558" y="313">两端及沿途落孔。还要核对地线、孔盘与相邻对的距离。</text>
+<text class="h" x="30" y="366">03　净空的层别由功能决定</text>
+<rect class="card" x="30" y="389" width="492" height="158" rx="10"/>
+<rect class="card" x="558" y="389" width="492" height="158" rx="10"/>
+<g fill="#3f605e">
+<path d="M62 430H490V524H62ZM590 430H1018V524H590Z"/>
+</g>
+<g fill="#5bcd9c">
+<path id="split" d="M62 450H170V458H62ZM382 450H490V458H382Z"/>
+<use href="#split" y="28"/><use href="#split" y="56"/>
+<path d="M590 450H1018V458H590ZM590 478H1018V486H590ZM590 506H1018V514H590Z"/>
+<path d="M590 421H663V430H590ZM945 421H1018V430H945Z"/>
+</g>
+<g fill="#eeb566"><path d="M62 421H170V430H62ZM382 421H490V430H382Z"/><rect x="761" y="421" width="28" height="9"/></g>
+<rect x="821" y="421" width="28" height="9" fill="#62c9ff"/>
+<path d="M170 416V527H382V416Z" stroke="#def2f3" stroke-dasharray="5 6" fill="none"/>
+<text x="206" y="478" style="fill:white">指定无铜窗口</text>
+<text x="740" y="483" style="fill:white;paint-order:stroke;stroke:#102839;stroke-width:5px">邻层连续参考地</text>
+<text x="30" y="580">要求全层净空的网变本体</text><text x="558" y="580">差分束清除同层自由铺铜，保留下方参考</text>
+<text x="30" y="606" class="note">剖面示意，按器件和叠层复核实际边界。</text>
+</svg>

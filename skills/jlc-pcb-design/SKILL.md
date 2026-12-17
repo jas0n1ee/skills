@@ -31,6 +31,8 @@ description: 使用嘉立创 EDA 专业版（LCEDA / JLCEDA Pro）选型、画�
 
 ## 按电路选读
 
+**有网变、差分线或源同步总线时，在第 2 步先看[高速通道图例](references/high-speed-layout.md)。** 项目有 `reference/pcb-cases.md` 时按索引看实铜图。第 3 步试摆回流孔与隔离线，第 4 步核调长后的成对形状，第 5 步重铺后按层复验。
+
 - [电源与回流](references/power-layout.md)　接地 EP 逐层留地、旁路、LDO、DC-DC 换流、取样、密脚引线与孔组。
 - [接口、晶振与射频](references/critical-paths.md)　物理方向、内部贯通、晶振禁铺层、天线馈地和净空。
 - [差分、阻抗与时序](references/length-matching.md)　分段规则、跨器件路径、多负载、参考面与调长。
