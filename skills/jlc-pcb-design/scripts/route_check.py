@@ -6,7 +6,7 @@ python3 -B route_check.py widths.json read.json --unit mil --plan plan.json
 widths.json 按实际网名预设，禁止从待查走线反推。单位固定 mil。
 {"SCL":[8],"VCC":{"kind":"power","mil":[10,12,24]},
  "DP":{"kind":"differential","layers":{"1":{"mil":[5.3],"evidence":"计算单第 2 行"},"2":[6]}}}
-普通信号至少 6 mil，电源须标 power 且至少 10 mil，均为整数，含各层短出线。
+普通信号至少 6 mil，电源和地标 power 或 ground，至少 10 mil，均为整数，含各层短出线。
 layers 只放行列出的 API 铜层。仅 differential 或 impedance 可逐层给出 mil 和 evidence 例外。
 直接写数组为全层普通信号，逐层数组仍按普通信号或电源检查。
 plan/read 为同格式。unit 或 --unit 必填，所有长度统一用 mil 或 mm。
@@ -19,6 +19,7 @@ plan/read 为同格式。unit 或 --unit 必填，所有长度统一用 mil 或 
  "y":0,"diameter":18,"holeDiameter":12,"viaType":0}],"Pad":[]} 并指定 --unit mil。
 可附 primitiveId。pads 或 parts[].pins 取 net layer x y pad rotation，板内绝对坐标，角度用度。
 仅支持 RECT、OVAL、ELLIPSE。pad_entry_width 提示入线超过焊盘横向投影，允许就近取整。
+仅给已核实的细间距 IC 电源或地脚加 finePitchIcPin:true，沿长轴中心直出时另查偏窄。
 盲埋孔及铜层弧线、折线另核。
 线宽容差 0.0001 mil，斜率分量容差 0.001 mil，仅转角图按 mil 保留 6 位合并。
 --plan 比较同范围完整直线集，允许反向与共线拆并。计划含 vias 时按网、坐标、外径、孔径核孔。
@@ -30,7 +31,8 @@ coord_shifts 分 endpoint 和 via，matches 按最大分量降序，delta_mil �
 count 含 float_noise（每轴至多 4 ULP 且不超过 1e-10 mil），tolerance_count 单列启用容差的匹配。
 不向其他检查传递坐标容差。坐标相符时仍须看 errors 和 review，特别是线宽、孔径及缺失字段。
 返回 2 输入错误，1 违规，0 无硬错误。review 仍须按实际铜形复查。
-附原生 Fill、Pour、Region 可筛直线轮廓，含闭合边，复杂形状另审。
+附 Fill、Pour、Region 或 fills、pours、regions 可筛直线轮廓，含闭合边，复杂形状另审。
+同一文件内每类图元只选一种数组名，重复时报输入错误。
 不查连接性、载流、实铜、间距或 DRC。不得用本工具代替逐层实铜和钻孔检查。
 """
 import argparse
@@ -45,6 +47,8 @@ import sys
 COPPER = {1, 2, *range(15, 47)}  # 原生层号，非物理层序号
 EPS = 0.001  # 坐标分量和方向判定，mil
 WIDTH_EPS = 0.0001
+POWER_KINDS = ('power', 'ground')
+POWER_MIN = 10
 
 
 def require(ok, msg):
@@ -84,7 +88,7 @@ def rules(data):
                     and spec['evidence'].strip(), f'{net} 例外须有 mil 数组及 evidence 来源')
             spec = spec['mil']
         require(isinstance(spec, list) and spec, f'{net} 线宽须为非空数组')
-        minimum = 10 if kind == 'power' else 6
+        minimum = POWER_MIN if kind in POWER_KINDS else 6
         for w in spec:
             require(number(w) > 0, f'{net} 线宽须为正数')
             require(special or (w == int(w) and w >= minimum),
@@ -100,7 +104,7 @@ def rules(data):
             continue
         require(isinstance(spec, dict), f'{net} 线宽须为数组或规则对象')
         kind = spec.get('kind', 'signal')
-        require(kind in ('signal', 'power', 'differential', 'impedance'), f'{net} 未知网络类别 {kind}')
+        require(kind in ('signal', *POWER_KINDS, 'differential', 'impedance'), f'{net} 未知网络类别 {kind}')
         if 'layers' in spec:
             require(set(spec) <= {'kind', 'layers'}, f'{net} 逐层规则仅用 kind 和 layers')
             layers = spec['layers']
@@ -108,10 +112,17 @@ def rules(data):
                     f'{net} 逐层线宽须按 API 铜层编号填写')
             result[net] = {int(k): widths(net, kind, v) for k, v in layers.items()}
         else:
-            require(kind in ('signal', 'power') and set(spec) == {'kind', 'mil'},
-                    f'{net} 全层规则仅用 signal 或 power 及 mil 数组，例外须逐层填写')
+            require(kind in ('signal', *POWER_KINDS) and set(spec) == {'kind', 'mil'},
+                    f'{net} 全层规则仅用 signal、power 或 ground 及 mil 数组，例外须逐层填写')
             result[net] = widths(net, kind, spec['mil'])
     return result
+
+
+def primitives(data, raw, key):
+    require(raw not in data or key not in data, f'{raw} 和 {key} 重复')
+    rows = data.get(raw, data.get(key, []))
+    require(isinstance(rows, list), f'{raw if raw in data else key} 须为数组')
+    return (fields(r) for r in rows)
 
 
 def normalize(data):
@@ -119,12 +130,9 @@ def normalize(data):
     doc = dict(data)
     for raw, key in [('Line','lines'), ('Via','vias'), ('Pad','pads'),
                      ('Arc','arcs'), ('Polyline','polylines')]:
-        if raw in doc:
-            require(key not in doc, f'{raw} 和 {key} 重复')
-            doc[key] = doc.pop(raw)
-        if key in doc:
-            require(isinstance(doc[key], list), f'{key} 须为数组')
-            doc[key] = [fields(r) for r in doc[key]]
+        if raw in data or key in data:
+            doc[key] = list(primitives(data, raw, key))
+            doc.pop(raw, None)
     return doc
 
 
@@ -185,7 +193,7 @@ def contacts(data, scale, vias):
     shapes = defaultdict(list)
     for (net, (x, y)), via in vias.items():
         r = via['diameter']/2
-        shapes[net].append((12, x, y, 'OVAL', r, r, 1, 0, 'via'))
+        shapes[net].append((12, x, y, 'OVAL', r, r, 1, 0, False, 'via'))
     pins = list(data.get('pads', []))
     for part in data.get('parts', []):
         pins.extend(fields(r) for r in part['pins'])
@@ -197,15 +205,18 @@ def contacts(data, scale, vias):
         shape, w, h = row['Pad'][:3]
         require(shape in ('RECT', 'OVAL', 'ELLIPSE') and number(w) > 0 and number(h) > 0,
                 f'须另核焊盘形状 {shape}')
+        ic_pin = row.get('FinePitchIcPin', False)
+        require(type(ic_pin) is bool, 'finePitchIcPin 须为布尔值')
         t = math.radians(number(row['Rotation']))
         shapes[row['Net']].append((layer, number(row['X'])*scale, number(row['Y'])*scale,
-                                   shape, w*scale/2, h*scale/2, math.cos(t), math.sin(t), 'pad'))
+                                   shape, coordinate(w, scale)/2, coordinate(h, scale)/2,
+                                   math.cos(t), math.sin(t), ic_pin, 'pad'))
     return shapes
 
 
 def inside(p, shape):
     # 矩形按未切角包络，孔按外径，不能证明实铜覆盖。
-    _, x, y, form, a, b, c, s, _ = shape
+    _, x, y, form, a, b, c, s, _, _ = shape
     dx, dy = p[0] - x, p[1] - y
     u, v = abs(dx*c + dy*s), abs(dy*c - dx*s)
     if u > a + EPS or v > b + EPS:
@@ -224,14 +235,27 @@ def covered(p, layer, shapes):
             return shape[-1]
 
 
-def pad_entries(loc, shapes, review):
+def pad_entries(loc, shapes, review, power):
     p, q, width = loc['at'], loc['end'], loc['width']
     for shape in shapes:
-        lid, x, y, form, a, b, c, s, kind = shape
-        if kind != 'pad' or lid not in (loc['layer'], 12) or width <= 2*min(a, b) + WIDTH_EPS:
+        lid, x, y, form, a, b, c, s, ic_pin, kind = shape
+        if kind != 'pad' or lid not in (loc['layer'], 12):
+            continue
+        match_pin = power and ic_pin and abs(a-b) > EPS
+        if not match_pin and width <= 2*min(a, b) + WIDTH_EPS:
             continue
         if inside(p, shape) == inside(q, shape):
             continue
+        # 仅显式标出的细间距 IC 供电、地脚，且两端都在焊盘长轴上。
+        if match_pin:
+            nx, ny = (-s, c) if a > b else (c, s)
+            span = 2*min(a, b)
+            target = math.floor(span + 0.5)
+            if target >= POWER_MIN and all(abs((px-x)*nx + (py-y)*ny) <= EPS for px, py in (p, q)):
+                if abs(width-target) > WIDTH_EPS:
+                    review.append(dict(loc, issue='pad_entry_width', pad_at=(x, y),
+                                       pad_span_mil=span, target_mil=target))
+                continue
         # 沿线的法向投影整个焊盘，斜入时不拿短边或局部弦长作上限。
         dx, dy = q[0]-p[0], q[1]-p[1]
         length = math.hypot(dx, dy)
@@ -248,9 +272,8 @@ def pad_entries(loc, shapes, review):
 def boundaries(data, scale, errors, review, source):
     """Check simple polygon outlines, never infer the effective copper from them."""
     counts = Counter()
-    for kind in ('Fill', 'Pour', 'Region'):
-        for i, raw in enumerate(data.get(kind, [])):
-            row = fields(raw)
+    for kind, key in [('Fill','fills'), ('Pour','pours'), ('Region','regions')]:
+        for i, row in enumerate(primitives(data, kind, key)):
             layer = row.get('Layer')
             if kind != 'Region' and type(layer) is int and layer not in COPPER:
                 continue
@@ -318,6 +341,8 @@ def audit(data, widths, unit=None, plan=None, coord_tol_mil=0):
     require(0 <= number(coord_tol_mil) <= 0.001 and (plan is not None or coord_tol_mil == 0),
             '--coord-tol-mil 只用于 --plan 坐标对比，范围 0 至 0.001')
     limits = rules(widths)
+    power_nets = {net for net, spec in widths.items()
+                  if isinstance(spec, dict) and spec.get('kind') in POWER_KINDS}
     data = normalize(data)
     src, scale, items = records(data, unit)
     errors, review = [], []
@@ -357,7 +382,7 @@ def audit(data, widths, unit=None, plan=None, coord_tol_mil=0):
             if min(dx, dy, abs(dx-dy)) > EPS:
                 errors.append(dict(loc, issue='slope'))
             if sign > 0:
-                pad_entries(loc, shapes[net], review)
+                pad_entries(loc, shapes[net], review, net in power_nets)
                 u, v = (tuple(round(z, 6) for z in p) for p in (a, b))
                 groups[net, layer].append((u, v, w, ident))
             if plan is not None:

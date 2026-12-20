@@ -31,7 +31,7 @@ class TestRouteCheck(unittest.TestCase):
 
     def test_native_outline(self):
         doc = board(self.left)
-        for key in ['Fill', 'Pour', 'Region']:
+        for key in ['Fill', 'Pour', 'Region', 'fills', 'pours', 'regions']:
             row = dict(layer=1, net='IO', complexPolygon={'polygon': [0,0,'L',10,0,10,5]})
             doc[key] = [row]
             self.assertEqual(issues(doc), ['boundary_slope'])
@@ -43,6 +43,23 @@ class TestRouteCheck(unittest.TestCase):
             row['complexPolygon']['polygon'] = [10,0,'ARC',90,0,10]
             self.assertIn('complex_boundary', issues(doc, 'review'))
             del doc[key]
+
+    def test_outline_aliases(self):
+        bad = dict(layer=1,complexPolygon={'polygon':[0,0,'L',10,0,10,4]})
+        for raw, key in [('Fill','fills'), ('Pour','pours'), ('Region','regions')]:
+            with self.subTest(key=key):
+                doc = dict(board(self.left), **{key:[bad]})
+                plan = dict(board(self.left), **{raw:[bad]})
+                for read, expected in [(doc,plan),(plan,doc)]:
+                    report = c.audit(read, {'IO':[8]}, plan=expected)
+                    self.assertEqual(report['boundaries'], {'checked':1})
+                    self.assertEqual([(i['source'],i['kind'],i['issue']) for i in report['errors']],
+                                     [(s,raw,'boundary_slope') for s in ('input','plan')])
+                for invalid in [{raw:[],key:[bad]}, {raw:{}}, {key:None}]:
+                    with self.assertRaises(ValueError):
+                        issues(dict(board(self.left),**invalid))
+                    with self.assertRaises(ValueError):
+                        issues(board(self.left),plan=dict(board(self.left),**invalid))
 
     def test_width(self):
         for bad in (6.9, 7.1, 8.0005):
@@ -56,7 +73,8 @@ class TestRouteCheck(unittest.TestCase):
                 c.audit(board(self.left), invalid)
 
     def test_minimum_widths(self):
-        for minimum, rule in [(6,[6,8]), (10,{'kind':'power', 'mil':[10,12]})]:
+        for minimum, rule in [(6,[6,8]), (10,{'kind':'power', 'mil':[10,12]}),
+                              (10,{'kind':'ground', 'mil':[10,11]})]:
             for layer in c.COPPER:
                 with self.subTest(minimum=minimum, layer=layer):
                     short = segment((0,0), (1,0), minimum, layer)
@@ -67,6 +85,7 @@ class TestRouteCheck(unittest.TestCase):
         by_layer = {'kind':'power', 'layers':{'1':[10], '15':[12]}}
         self.assertFalse(issues(board(dict(self.left, LineWidth=12, Layer=15)), widths={'IO':by_layer}))
         for bad in ({'kind':'power', 'mil':[9]}, {'kind':'power', 'mil':[10.5]},
+                    {'kind':'ground', 'layers':{'1':[9]}}, {'kind':'ground', 'mil':[10.5]},
                     {'kind':'power', 'layers':{'15':[8]}}, {'layers':{'1':[5]}},
                     {'kind':'other', 'mil':[8]}):
             with self.subTest(rule=bad), self.assertRaises(ValueError):
@@ -216,6 +235,49 @@ class TestRouteCheck(unittest.TestCase):
             entry, = c.audit(doc, {'IO':[20]})['review']
             self.assertEqual(entry['issue'], 'pad_entry_width')
             self.assertAlmostEqual(entry['pad_span_mil'], span)
+
+    def test_ic_supply_entry(self):
+        pin = dict(net='IO', x=0, y=0, layer=2, pad=['RECT',22,11], rotation=0, finePitchIcPin=True)
+        for kind in ('power', 'ground'):
+            widths = {'IO': {'kind':kind, 'layers':{'2':[10,11,12,14]}}}
+            for span, width, target in [(11,10,11), (11,11,None), (11.8,12,None), (11.8,14,12)]:
+                part = dict(pins=[dict(pin,pad=['RECT',22,span])])
+                doc = dict(board(segment((40,0),(0,0),width,2)), parts=[part])
+                report = c.audit(doc, widths)
+                self.assertFalse(report['errors'])
+                self.assertEqual([(i['issue'],i['target_mil']) for i in report['review']],
+                                 [('pad_entry_width',target)] if target else [])
+        # 轴线随封装旋转，单位换算后半档向上取整。
+        mm = dict(board(segment((0,0),(1,1),0.254,2)), unit='mm',
+                  pads=[dict(pin,rotation=-45,pad=['OVAL',0.3683,0.6])])
+        widths = {'IO':{'kind':'power','mil':[10,15]}}
+        self.assertEqual(c.audit(mm,widths)['review'][0]['target_mil'],15)
+        # 焊盘更窄时仍提示超宽，不建议低于电源下限的档位。
+        mm['pads'][0]['pad'] = ['OVAL',0.21,0.6]
+        entry, = c.audit(mm,widths)['review']
+        self.assertEqual(entry['issue'],'pad_entry_width')
+        self.assertNotIn('target_mil',entry)
+
+    def test_ic_entry_scope(self):
+        pin = dict(net='IO', x=0, y=0, layer=1, pad=['RECT',22,11], rotation=0, finePitchIcPin=True)
+        doc = dict(board(segment((0,0),(40,0),10)), pads=[pin])
+        widths = {'IO': {'kind':'power', 'mil':[10,11]}}
+        for change in [dict(rotation=90),dict(y=1),dict(rotation=45),dict(layer=2),
+                       dict(net='OTHER'),dict(pad=['RECT',18,18]),dict(finePitchIcPin=False)]:
+            self.assertFalse(issues(dict(doc,pads=[dict(pin,**change)]),'review',widths))
+        for a,b in [((0,0),(40,40)), ((-40,0),(40,0)), ((0,0),(4,0))]:
+            self.assertFalse(issues(dict(doc,lines=[segment(a,b,10)]),'review',widths))
+        for width, rule in [(6,[6]), (5.3,{'kind':'impedance','layers':{'1':{'mil':[5.3],'evidence':'L1'}}})]:
+            report = c.audit(dict(doc,lines=[segment((0,0),(40,0),width)]),{'IO':rule})
+            self.assertEqual((report['errors'],report['review']), ([],[]))
+        # 直引经电容焊盘到孔，电容端可以沿用 IC 档，也能独立选档。
+        cap = dict(net='IO', x=40, y=0, layer=1, pad=['RECT',18,22], rotation=0)
+        for width in (10,11):
+            branch = board(segment((0,0),(40,0),11),segment((40,0),(70,0),width))
+            report = c.audit(dict(branch,pads=[pin,cap],vias=[dict(self.via,X=70)]),widths)
+            self.assertEqual((report['errors'],report['review']), ([],[]))
+        with self.assertRaises(ValueError):
+            c.audit(dict(doc,pads=[dict(pin,finePitchIcPin='false')]),widths)
 
     def test_jog(self):
         def bent(step):
