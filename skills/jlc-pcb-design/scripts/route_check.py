@@ -4,8 +4,11 @@
 python3 -B route_check.py widths.json plan.json --unit mil
 python3 -B route_check.py widths.json read.json --unit mil --plan plan.json
 widths.json 按实际网名预设，禁止从待查走线反推。单位固定 mil。
-{"SCL":[8],"VCC":[12,24],"DP":{"layers":{"1":{"mil":[5.3],"evidence":"计算单第 2 行"},"2":[6]}}}
-layers 只放行列出的 API 铜层。直接写数组或带 mil 和 evidence 的对象即适用全层。
+{"SCL":[8],"VCC":{"kind":"power","mil":[10,12,24]},
+ "DP":{"kind":"differential","layers":{"1":{"mil":[5.3],"evidence":"计算单第 2 行"},"2":[6]}}}
+普通信号至少 6 mil，电源须标 power 且至少 10 mil，均为整数，含各层短出线。
+layers 只放行列出的 API 铜层。仅 differential 或 impedance 可逐层给出 mil 和 evidence 例外。
+直接写数组为全层普通信号，逐层数组仍按普通信号或电源检查。
 plan/read 为同格式。unit 或 --unit 必填，所有长度统一用 mil 或 mm。
 {"unit":"mil","lines":[{"Net":"SCL","Layer":1,"StartX":0,"StartY":0,
  "EndX":40,"EndY":0,"LineWidth":8}],"vias":[{"Net":"SCL","X":40,
@@ -15,7 +18,8 @@ plan/read 为同格式。unit 或 --unit 必填，所有长度统一用 mil 或 
  "startY":0,"endX":40,"endY":0,"lineWidth":8}],"Via":[{"net":"SCL","x":40,
  "y":0,"diameter":18,"holeDiameter":12,"viaType":0}],"Pad":[]} 并指定 --unit mil。
 可附 primitiveId。pads 或 parts[].pins 取 net layer x y pad rotation，板内绝对坐标，角度用度。
-仅支持 RECT、OVAL、ELLIPSE。盲埋孔及铜层弧线、折线另核。
+仅支持 RECT、OVAL、ELLIPSE。pad_entry_width 提示入线超过焊盘横向投影，允许就近取整。
+盲埋孔及铜层弧线、折线另核。
 线宽容差 0.0001 mil，斜率分量容差 0.001 mil，仅转角图按 mil 保留 6 位合并。
 --plan 比较同范围完整直线集，允许反向与共线拆并。计划含 vias 时按网、坐标、外径、孔径核孔。
 [] 表示确认无孔。计划省略 vias 时跳过对孔，孔径缺失时仅核其余字段，均见 review。
@@ -72,28 +76,41 @@ def coordinate(x, scale):
 
 
 def rules(data):
-    def widths(net, spec):
+    def widths(net, kind, spec):
         special = isinstance(spec, dict)
         if special:
+            require(kind in ('differential', 'impedance'), f'{net} 仅差分或阻抗线可逐层指定例外')
             require(set(spec) == {'mil', 'evidence'} and isinstance(spec['evidence'], str)
                     and spec['evidence'].strip(), f'{net} 例外须有 mil 数组及 evidence 来源')
             spec = spec['mil']
         require(isinstance(spec, list) and spec, f'{net} 线宽须为非空数组')
+        minimum = 10 if kind == 'power' else 6
         for w in spec:
-            require(number(w) > 0 and (special or w == int(w)), f'{net} 普通线宽须为正整数 mil，收到 {w}')
+            require(number(w) > 0, f'{net} 线宽须为正数')
+            require(special or (w == int(w) and w >= minimum),
+                    f'{net} 线宽须为至少 {minimum} mil 的整数，收到 {w}')
         return spec
 
     require(isinstance(data, dict) and data, '缺线宽表')
     result = {}
     for net, spec in data.items():
         require(isinstance(net, str) and net.strip() and net != '*', '使用确切网名')
-        if isinstance(spec, dict) and set(spec) == {'layers'}:
+        if isinstance(spec, list):
+            result[net] = widths(net, 'signal', spec)
+            continue
+        require(isinstance(spec, dict), f'{net} 线宽须为数组或规则对象')
+        kind = spec.get('kind', 'signal')
+        require(kind in ('signal', 'power', 'differential', 'impedance'), f'{net} 未知网络类别 {kind}')
+        if 'layers' in spec:
+            require(set(spec) <= {'kind', 'layers'}, f'{net} 逐层规则仅用 kind 和 layers')
             layers = spec['layers']
             require(isinstance(layers, dict) and layers and set(layers) <= set(map(str, COPPER)),
                     f'{net} 逐层线宽须按 API 铜层编号填写')
-            result[net] = {int(k): widths(net, v) for k, v in layers.items()}
+            result[net] = {int(k): widths(net, kind, v) for k, v in layers.items()}
         else:
-            result[net] = widths(net, spec)
+            require(kind in ('signal', 'power') and set(spec) == {'kind', 'mil'},
+                    f'{net} 全层规则仅用 signal 或 power 及 mil 数组，例外须逐层填写')
+            result[net] = widths(net, kind, spec['mil'])
     return result
 
 
@@ -186,22 +203,46 @@ def contacts(data, scale, vias):
     return shapes
 
 
+def inside(p, shape):
+    # 矩形按未切角包络，孔按外径，不能证明实铜覆盖。
+    _, x, y, form, a, b, c, s, _ = shape
+    dx, dy = p[0] - x, p[1] - y
+    u, v = abs(dx*c + dy*s), abs(dy*c - dx*s)
+    if u > a + EPS or v > b + EPS:
+        return False
+    if form == 'ELLIPSE':
+        return (u/(a+EPS))**2 + (v/(b+EPS))**2 <= 1
+    if form == 'OVAL':
+        r = min(a, b)
+        return math.hypot(max(0, u-a+r), max(0, v-b+r)) <= r + EPS
+    return True
+
+
 def covered(p, layer, shapes):
-    # 仅对转角中心分流复查。矩形按未切角包络，孔按外径，不能证明实铜覆盖。
-    for lid, x, y, form, a, b, c, s, kind in shapes:
-        if lid not in (layer, 12):
+    for shape in shapes:
+        if shape[0] in (layer, 12) and inside(p, shape):
+            return shape[-1]
+
+
+def pad_entries(loc, shapes, review):
+    p, q, width = loc['at'], loc['end'], loc['width']
+    for shape in shapes:
+        lid, x, y, form, a, b, c, s, kind = shape
+        if kind != 'pad' or lid not in (loc['layer'], 12) or width <= 2*min(a, b) + WIDTH_EPS:
             continue
-        dx, dy = p[0] - x, p[1] - y
-        u, v = abs(dx*c + dy*s), abs(dy*c - dx*s)
-        if u > a + EPS or v > b + EPS:
+        if inside(p, shape) == inside(q, shape):
             continue
-        if form == 'ELLIPSE' and (u/(a+EPS))**2 + (v/(b+EPS))**2 > 1:
-            continue
-        if form == 'OVAL':
-            r = min(a, b)
-            if math.hypot(max(0, u-a+r), max(0, v-b+r)) > r + EPS:
-                continue
-        return kind
+        # 沿线的法向投影整个焊盘，斜入时不拿短边或局部弦长作上限。
+        dx, dy = q[0]-p[0], q[1]-p[1]
+        length = math.hypot(dx, dy)
+        u, v = abs(dy*c - dx*s)/length, abs(dx*c + dy*s)/length
+        if form == 'ELLIPSE':
+            span = 2*math.hypot(a*u, b*v)
+        else:
+            r = min(a, b) if form == 'OVAL' else 0
+            span = 2*((a-r)*u + (b-r)*v + r)
+        if width > max(span, math.floor(span + 0.5)) + WIDTH_EPS:
+            review.append(dict(loc, issue='pad_entry_width', pad_at=(x, y), pad_span_mil=span))
 
 
 def boundaries(data, scale, errors, review, source):
@@ -316,6 +357,7 @@ def audit(data, widths, unit=None, plan=None, coord_tol_mil=0):
             if min(dx, dy, abs(dx-dy)) > EPS:
                 errors.append(dict(loc, issue='slope'))
             if sign > 0:
+                pad_entries(loc, shapes[net], review)
                 u, v = (tuple(round(z, 6) for z in p) for p in (a, b))
                 groups[net, layer].append((u, v, w, ident))
             if plan is not None:

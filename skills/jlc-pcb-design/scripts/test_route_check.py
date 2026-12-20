@@ -50,12 +50,27 @@ class TestRouteCheck(unittest.TestCase):
                 self.assertEqual(issues(board(dict(self.left, LineWidth=bad))), ['width'])
         self.assertFalse(issues(board(dict(self.left, LineWidth=7.999999999))))
         self.assertEqual(issues(board(dict(self.left, Net='GND'))), ['unmapped'])
-        fractional = board(dict(self.left, LineWidth=5.3))
-        self.assertFalse(issues(fractional, widths={'IO':{'mil':[5.3], 'evidence':'stackup-A, L1'}}))
-        for invalid in ({}, {'IO':[]}, {'*':[8]}, {'x':[True]}, {'IO':[7.1]},
-                        {'IO':{'mil':[5.3], 'evidence':'  '}}, {'IO': [float('nan')]}):
+        for invalid in ({}, {'IO':[]}, {'*':[8]}, {'x':[True]}, {'IO':[7.1]}, {'IO':[5,8]},
+                        {'IO':{'mil':[5.3], 'evidence':'stackup-A, L1'}}, {'IO': [float('nan')]}):
             with self.subTest(widths=invalid), self.assertRaises(ValueError):
                 c.audit(board(self.left), invalid)
+
+    def test_minimum_widths(self):
+        for minimum, rule in [(6,[6,8]), (10,{'kind':'power', 'mil':[10,12]})]:
+            for layer in c.COPPER:
+                with self.subTest(minimum=minimum, layer=layer):
+                    short = segment((0,0), (1,0), minimum, layer)
+                    narrow = dict(short, LineWidth=minimum-1)
+                    self.assertFalse(issues(board(short), widths={'IO':rule}))
+                    self.assertEqual(issues(board(narrow), widths={'IO':rule}), ['width'])
+                    self.assertIn('width', issues(board(short), widths={'IO':rule}, plan=board(narrow)))
+        by_layer = {'kind':'power', 'layers':{'1':[10], '15':[12]}}
+        self.assertFalse(issues(board(dict(self.left, LineWidth=12, Layer=15)), widths={'IO':by_layer}))
+        for bad in ({'kind':'power', 'mil':[9]}, {'kind':'power', 'mil':[10.5]},
+                    {'kind':'power', 'layers':{'15':[8]}}, {'layers':{'1':[5]}},
+                    {'kind':'other', 'mil':[8]}):
+            with self.subTest(rule=bad), self.assertRaises(ValueError):
+                issues(board(self.left), widths={'IO':bad})
 
     def test_units(self):
         mm = dict(board(segment((0, 0), (1.016, 0), 0.2032)), unit='mm')
@@ -73,14 +88,22 @@ class TestRouteCheck(unittest.TestCase):
         top = dict(self.left, LineWidth=5.3)
         bottom = dict(self.left, Layer=2)
         profile = {'mil':[5.3], 'evidence':'stackup-A, L1'}
-        widths = {'IO': {'layers': {'1':profile, '2':[8]}}}
-        self.assertFalse(issues(board(top,bottom), widths=widths))
-        for wrong in (dict(top,Layer=2), self.left):
-            self.assertEqual(issues(board(wrong), widths=widths), ['width'])
-        self.assertEqual(issues(board(dict(top, Layer=15)), widths=widths), ['unmapped_layer'])
-        for bad in ({}, {'3':[8]}, {'01':[8]}, {'1':[5.3]}, {'2':{'mil':[5.3]}}):
+        for kind in ('differential', 'impedance'):
+            widths = {'IO': {'kind':kind, 'layers': {'1':profile, '2':[8]}}}
+            self.assertFalse(issues(board(top,bottom), widths=widths))
+            for wrong in (dict(top,Layer=2), self.left):
+                self.assertEqual(issues(board(wrong), widths=widths), ['width'])
+            self.assertEqual(issues(board(dict(top, Layer=15)), widths=widths), ['unmapped_layer'])
+        self.assertFalse(issues(board(bottom), widths={'IO':{'layers':{'2':[8]}}}))
+        for bad in ({}, {'3':[8]}, {'01':[8]}, {'1':[5]}, {'1':[5.3]}, {'2':{'mil':[5.3]}},
+                    {'1':dict(profile,evidence='  ')}, {'1':dict(profile,mil=[0])}):
             with self.subTest(layers=bad), self.assertRaises(ValueError):
-                issues(board(top), widths={'IO': {'layers':bad}})
+                issues(board(top), widths={'IO': {'kind':'impedance', 'layers':bad}})
+        for bad in ({'layers':{'1':profile}}, {'kind':'signal', 'layers':{'1':profile}},
+                    {'kind':'power', 'layers':{'1':profile}}, dict(profile,kind='power'),
+                    dict(profile,kind='impedance'), {'kind':'differential', 'mil':[5.3]}):
+            with self.subTest(rule=bad), self.assertRaises(ValueError):
+                issues(board(top), widths={'IO':bad})
 
     def test_native(self):
         line = dict(net='IO', layer=1, startX=0, startY=0, endX=40, endY=0, lineWidth=8,
@@ -160,6 +183,39 @@ class TestRouteCheck(unittest.TestCase):
             for change in [dict(Rotation=0), dict(Net='GND'), dict(Layer=2)]:
                 self.assertIn('sharp_turn', issues(dict(t,pads=[dict(pad, **change)])))
             self.assertNotIn('sharp_turn', issues(dict(t,pads=[dict(pad, Layer=12)])))
+
+    def test_pad_entry_width(self):
+        pad = dict(net='IO', x=0, y=0, layer=1, pad=['RECT',22,11.8], rotation=0)
+        widths = {'IO':[12,14]}
+        def review(pin, start=(0,0), end=(40,0), width=14):
+            doc = dict(board(segment(start,end,width)), pads=[pin])
+            report = c.audit(doc, widths)
+            self.assertFalse(report['errors'])
+            return report['review']
+        self.assertFalse(review(pad, width=12))
+        entry, = review(pad, (40,0), (0,0))
+        self.assertEqual((entry['issue'],entry['pad_at'],entry['width'],entry['pad_span_mil']),
+                         ('pad_entry_width',(0,0),14,11.8))
+        for change in [dict(rotation=90),dict(net='OTHER'),dict(layer=2)]:
+            self.assertFalse(review(dict(pad, **change)))
+        self.assertFalse(review(pad, end=(4,0)))  # Entirely inside the pad.
+        self.assertFalse(review(pad, (-40,0), (40,0)))  # No endpoint on this pad.
+        self.assertFalse(review(pad, end=(0,40)))
+        self.assertTrue(review(dict(pad,layer=12,rotation=90), end=(0,40)))
+        self.assertTrue(review(dict(pad,rotation=45), end=(40,40)))
+        self.assertFalse(review(dict(pad,rotation=45), end=(-40,40)))
+        via = dict(self.via, Diameter=12, HoleDiameter=6)
+        self.assertFalse(issues(dict(board(dict(self.left,LineWidth=14)),vias=[via]), 'review', widths))
+
+    def test_pad_projections(self):
+        for form, w, span in [('RECT',16,26/2**0.5), ('OVAL',16,10+6/2**0.5),
+                              ('ELLIPSE',16,178**0.5), ('ELLIPSE',10,10)]:
+            pin = dict(net='IO', x=0, y=0, layer=12, pad=[form,w*0.0254,0.254], rotation=45)
+            line = segment((0,0), (1,0), 20*0.0254, layer=15)
+            doc = dict(unit='mm', lines=[line], vias=[], parts=[dict(pins=[pin])])
+            entry, = c.audit(doc, {'IO':[20]})['review']
+            self.assertEqual(entry['issue'], 'pad_entry_width')
+            self.assertAlmostEqual(entry['pad_span_mil'], span)
 
     def test_jog(self):
         def bent(step):
@@ -244,7 +300,7 @@ class TestRouteCheck(unittest.TestCase):
             self.assertEqual(r['coord_shifts']['via']['count'],0)
 
     def test_cli_tolerance(self):
-        with tempfile.TemporaryDirectory(dir=Path(__file__).parent) as tmp:
+        with tempfile.TemporaryDirectory() as tmp:
             files = [Path(tmp)/name for name in ('rules.json','read.json','plan.json')]
             for path, obj in zip(files,({'IO':[8]},board(dict(self.left,EndX=40.0001)),board(self.left))):
                 path.write_text(json.dumps(obj))
@@ -254,9 +310,11 @@ class TestRouteCheck(unittest.TestCase):
                 self.assertEqual(run.returncode,code,run.stderr)
 
     def test_cli(self):
-        with tempfile.TemporaryDirectory(dir=Path(__file__).parent) as tmp:
+        with tempfile.TemporaryDirectory() as tmp:
             limits, snapshot = Path(tmp)/'widths.json', Path(tmp)/'in.json'
             for expect, config, data in ((2,'{"IO":[7],"IO":[8]}',board(self.left)),
+                                         (2,'{"IO":[5]}',board(dict(self.left,LineWidth=5))),
+                                         (2,'{"IO":{"kind":"power","mil":[8]}}',board(self.left)),
                                          (2,'{"IO":[8]}',board()),
                                          (1,'{"IO":[8]}',board(self.left,self.up)),
                                          (0,'{"IO":[8]}',board(self.left))):
